@@ -30,6 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: {
+      canonical: `https://summerinternship2026.in/internships/${id}`,
+    },
     openGraph: {
       title,
       description,

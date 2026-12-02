@@ -15,6 +15,17 @@ interface InternshipDetailContentProps {
 export default function InternshipDetailContent({ internship }: InternshipDetailContentProps) {
   const router = useRouter();
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [countdown, setCountdown] = useState<{ d: string; h: string; m: string } | null>(null);
+
+  const isDatedDeadline = Boolean(internship.deadline && /^\d{4}-\d{2}-\d{2}/.test(internship.deadline));
+  const formattedDeadline = isDatedDeadline
+    ? new Date(`${internship.deadline.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : internship.deadline || "Rolling Basis";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,6 +36,27 @@ export default function InternshipDetailContent({ internship }: InternshipDetail
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isDatedDeadline) return;
+    const targetTime = new Date(`${internship.deadline.slice(0, 10)}T23:59:59+05:30`).getTime();
+
+    const updateCountdown = () => {
+      const diff = Math.max(0, targetTime - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      setCountdown({
+        d: String(days).padStart(2, "0"),
+        h: String(hours).padStart(2, "0"),
+        m: String(mins).padStart(2, "0"),
+      });
+    };
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 60000);
+    return () => clearInterval(timer);
+  }, [internship.deadline, isDatedDeadline]);
 
   const handleApply = () => {
     trackApplyClick({
@@ -159,15 +191,27 @@ export default function InternshipDetailContent({ internship }: InternshipDetail
               {/* Application Card */}
               <div className="bg-primary text-milk p-8 rounded-[40px] shadow-2xl shadow-primary/20">
                 <div className="mb-8">
-                  <span className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2 block text-center">Deadline Countdown</span>
-                  <div className="flex justify-center gap-4">
-                    {["12d", "08h", "45m"].map((time, i) => (
-                      <div key={i} className="text-center">
-                        <div className="text-3xl font-black">{time.slice(0, 2)}</div>
-                        <div className="text-[10px] opacity-40 uppercase font-bold">{time.slice(2)}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest opacity-60 mb-1 block text-center">
+                    Apply By: {formattedDeadline}
+                  </span>
+                  {countdown ? (
+                    <div className="flex justify-center gap-4 mt-3">
+                      {[
+                        { val: countdown.d, unit: "d" },
+                        { val: countdown.h, unit: "h" },
+                        { val: countdown.m, unit: "m" },
+                      ].map((time, i) => (
+                        <div key={i} className="text-center">
+                          <div className="text-3xl font-black">{time.val}</div>
+                          <div className="text-[10px] opacity-40 uppercase font-bold">{time.unit}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center mt-2 text-2xl font-black tracking-tight">
+                      {formattedDeadline}
+                    </div>
+                  )}
                 </div>
                 
                 <a 

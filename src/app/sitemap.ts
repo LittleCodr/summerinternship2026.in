@@ -31,12 +31,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     new Map((internshipsData as Internship[]).map((item) => [item.id, item])).values()
   );
 
-  const internshipRoutes = uniqueInternships.map((internship) => ({
-    url: `${baseUrl}/internships/${internship.id}`,
-    lastModified: internship.updatedAt ? new Date(internship.updatedAt) : new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
+  const internshipRoutes = uniqueInternships.map((internship) => {
+    const hasValidUpdatedAt =
+      internship.updatedAt && !isNaN(Date.parse(internship.updatedAt));
+    return {
+      url: `${baseUrl}/internships/${internship.id}`,
+      lastModified: hasValidUpdatedAt
+        ? new Date(internship.updatedAt!)
+        : new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    };
+  });
 
   return [...staticRoutes, ...internshipRoutes];
 }
