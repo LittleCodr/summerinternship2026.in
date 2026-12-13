@@ -69,9 +69,14 @@ export function useSearchAndFilter(data: EnrichedInternship[] = ALL_INTERNSHIPS)
       // Sidebar: Location
       if (sidebarFilters.location !== "All") {
         const loc = sidebarFilters.location.toLowerCase();
+        const itemLoc = item.location.toLowerCase();
         if (loc === "remote") {
           if (item.normalizedWorkMode !== "Remote") return false;
-        } else if (!item.location.toLowerCase().includes(loc)) {
+        } else if (loc === "new delhi" || loc === "delhi" || loc === "delhi ncr") {
+          if (!itemLoc.includes("delhi")) return false;
+        } else if (loc === "bangalore" || loc === "bengaluru") {
+          if (!itemLoc.includes("bangalore") && !itemLoc.includes("bengaluru")) return false;
+        } else if (!itemLoc.includes(loc)) {
           return false;
         }
       }
@@ -109,6 +114,8 @@ export function useSearchAndFilter(data: EnrichedInternship[] = ALL_INTERNSHIPS)
           if (item.deadline !== "2027-01-15") return false;
         } else if (sidebarFilters.deadlineWindow === "lateJan") {
           if (!(item.deadline > "2027-01-15" && item.deadline <= "2027-01-31")) return false;
+        } else if (sidebarFilters.deadlineWindow === "febMar") {
+          if (!(item.deadline >= "2027-02-01" && item.deadline <= "2027-03-31")) return false;
         }
       }
 

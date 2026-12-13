@@ -106,7 +106,8 @@ function SidebarContent({
           <option value="Data Science">Data Science & Analytics</option>
           <option value="Research & Science">Research & Science</option>
           <option value="Hardware & Core">Hardware & Core Engineering</option>
-          <option value="Finance & Product">Finance & Product</option>
+          <option value="Finance & Product">Finance, Product & Operations</option>
+          <option value="Design, Marketing & Media">Design, Marketing & Media</option>
           <option value="Policy & Govt">Policy & Legal</option>
         </select>
       </div>
@@ -122,13 +123,23 @@ function SidebarContent({
           className={selectClass}
         >
           <option value="All">India (All Locations)</option>
-          <option value="Bangalore">Bangalore</option>
-          <option value="New Delhi">New Delhi / NCR</option>
-          <option value="Hyderabad">Hyderabad</option>
+          <option value="Delhi">Delhi / Delhi NCR</option>
           <option value="Mumbai">Mumbai</option>
+          <option value="Bangalore">Bangalore / Bengaluru</option>
+          <option value="Jaipur">Jaipur</option>
+          <option value="Noida">Noida</option>
+          <option value="Gurugram">Gurugram</option>
+          <option value="Lucknow">Lucknow</option>
+          <option value="Agra">Agra</option>
+          <option value="Faridabad">Faridabad</option>
+          <option value="Ghaziabad">Ghaziabad</option>
+          <option value="Jodhpur">Jodhpur</option>
+          <option value="Ahmedabad">Ahmedabad</option>
+          <option value="Hyderabad">Hyderabad</option>
           <option value="Chennai">Chennai</option>
           <option value="Pune">Pune</option>
           <option value="Kolkata">Kolkata</option>
+          <option value="Chandigarh">Chandigarh</option>
           <option value="Remote">Remote</option>
         </select>
       </div>
@@ -219,6 +230,7 @@ function SidebarContent({
           <option value="All">All Deadlines</option>
           <option value="jan15">By Jan 15, 2027</option>
           <option value="lateJan">Jan 16 – Jan 31, 2027</option>
+          <option value="febMar">Feb – Mar 2027</option>
           <option value="rolling">Rolling Basis</option>
         </select>
       </div>

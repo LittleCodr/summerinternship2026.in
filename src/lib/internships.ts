@@ -22,6 +22,7 @@ export type RawInternship = {
   applyUrl?: string;
   datePosted?: string;
   updatedAt?: string;
+  opportunityType?: string;
   description?: string;
   contentBlocks?: ContentBlock[];
 };
@@ -44,6 +45,7 @@ export type EnrichedInternship = RawInternship & {
   isIIIT: boolean;
   isGovt: boolean;
   isCorporate: boolean;
+  isSearchLead: boolean;
   orgSlug: string;
 };
 
@@ -118,20 +120,23 @@ function inferDurationBucket(duration?: string): EnrichedInternship["durationBuc
 
 function inferDomain(item: RawInternship): string {
   const text = `${item.title} ${item.category} ${(item.tags || []).join(" ")}`.toLowerCase();
-  if (/(ai|ml|machine learning|deep learning|llm|nlp|computer vision|genai)/.test(text)) {
+  if (/(\bai\b|\bml\b|ai\/ml|ai & machine learning|machine learning|deep learning|llm|nlp|computer vision|genai)/.test(text)) {
     return "AI/ML";
   }
   if (/(data science|data analyst|analytics|data engineer|big data)/.test(text)) {
     return "Data Science";
   }
-  if (/(software|developer|frontend|backend|full stack|devops|cloud|cyber|sde|web|mobile|api|qa)/.test(text)) {
+  if (/(software|developer|frontend|backend|full stack|devops|cloud|cyber|sde|web|mobile|api|\bqa\b|\berp\b|python|react)/.test(text)) {
     return "Software & Web";
   }
-  if (/(hardware|embedded|vlsi|fpga|robotics|aerospace|mechanical|electrical|chemical|refinery|ev|drone|satellite|nuclear)/.test(text)) {
+  if (/(hardware|embedded|vlsi|fpga|robotics|aerospace|mechanical|electrical|chemical|refinery|\bev\b|drone|satellite|nuclear)/.test(text)) {
     return "Hardware & Core";
   }
-  if (/(finance|consulting|actuarial|fintech|trading|economics|business|management|product|marketing)/.test(text)) {
+  if (/(finance|accounting|consulting|actuarial|fintech|trading|economics|business|management|product|sales|partnerships|human resources|\bhr\b|talent acquisition|client relationship|operations|e-commerce|ecommerce|hospitality)/.test(text)) {
     return "Finance & Product";
+  }
+  if (/(design|ui\/ux|\bux\b|fashion|jewellery|marketing|\bseo\b|social media|content|copywriting|video|communications|public relations|brand|influencer|media)/.test(text)) {
+    return "Design, Marketing & Media";
   }
   if (/(policy|law|legal|govt|ministry|governance|regulatory)/.test(text)) {
     return "Policy & Govt";
@@ -228,6 +233,9 @@ export const ALL_INTERNSHIPS: EnrichedInternship[] = rawList.map((item) => {
     isIIIT,
     isGovt,
     isCorporate,
+    isSearchLead:
+      Boolean(item.opportunityType && /search lead/i.test(item.opportunityType)) ||
+      /multiple local employers/i.test(item.organization),
     orgSlug: slugifyOrg(item.organization),
   };
 });
@@ -320,6 +328,8 @@ export function getAllOrganizations(): OrganizationSummary[] {
       else if (items.some((i) => i.isNIT)) subType = "NIT";
       else if (items.some((i) => i.isIIIT)) subType = "IIIT";
       else subType = "National Research Lab";
+    } else if (items.every((i) => i.isSearchLead)) {
+      subType = "Regional Employer Hub";
     } else if (items.some((i) => i.isGovt)) {
       subType = "Ministry / PSU / Govt";
     }
