@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Clock, ExternalLink, Building2, Star } from "lucide-react";
+import { Clock, ExternalLink, Building2, Snowflake } from "lucide-react";
 import Link from "next/link";
 import { logFirebaseEvent } from "@/lib/firebase";
 
@@ -12,7 +12,7 @@ interface InternshipCardProps {
     organization: string;
     category: string;
     location: string;
-    duration: string;
+    duration?: string;
     stipend: string;
     deadline: string;
     tags: string[];
@@ -34,66 +34,78 @@ export default function InternshipCard({ internship }: InternshipCardProps) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      whileHover={{ y: -12 }}
-      className="group relative bg-white border border-primary/5 rounded-[40px] p-8 transition-all hover:border-primary/20 hover:shadow-[0_22px_70px_4px_rgba(56,25,50,0.08)] flex flex-col h-full overflow-hidden"
+      exit={{ opacity: 0, scale: 0.96 }}
+      whileHover={{ y: -6 }}
+      transition={{ duration: 0.25 }}
+      className="group relative bg-white/80 backdrop-blur-xl border border-white/95 rounded-[28px] p-6 sm:p-7 transition-all hover:bg-white/95 hover:border-sky-200/90 shadow-[0_12px_36px_-10px_rgba(20,51,90,0.08)] hover:shadow-[0_24px_54px_-12px_rgba(20,51,90,0.16)] flex flex-col h-full overflow-hidden"
     >
-      {/* Premium Badge */}
-      <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Star className="w-6 h-6 text-primary/10 fill-primary/10" />
+      {/* Subtle frost accent corner */}
+      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-20 transition-opacity pointer-events-none">
+        <Snowflake className="w-6 h-6 text-[#1E5696]" />
       </div>
 
-      <div className="flex items-start justify-between mb-10">
+      <div className="flex items-start justify-between gap-3 mb-6">
         <div className="flex gap-2 flex-wrap">
-          <span className="px-4 py-1.5 bg-primary text-milk rounded-full text-[10px] font-black tracking-widest uppercase">
+          <span className="px-3.5 py-1 frost-pill-btn rounded-full text-[10px] font-bold tracking-wider uppercase">
             {internship.category}
           </span>
-          <span className="px-4 py-1.5 bg-primary/5 text-primary/40 rounded-full text-[10px] font-black tracking-widest uppercase flex items-center gap-2">
-            <Clock className="w-3 h-3" /> {internship.duration}
-          </span>
+          {internship.duration && (
+            <span className="px-3 py-1 bg-[#EBF3FB] text-[#355276] border border-[#D4E6F5] rounded-full text-[10px] font-semibold tracking-wide uppercase flex items-center gap-1.5">
+              <Clock className="w-3 h-3 text-[#4B7EB8]" /> {internship.duration}
+            </span>
+          )}
         </div>
-        <Link 
+        <Link
           href={`/internships/${internship.id}`}
           onClick={handleCardClick}
-          className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:bg-primary group-hover:text-milk transition-all rotate-3 group-hover:rotate-0 shadow-lg shadow-black/5"
+          aria-label={`View ${internship.title}`}
+          className="w-10 h-10 rounded-xl bg-[#EBF3FB] text-[#14335A] flex items-center justify-center group-hover:bg-[#14335A] group-hover:text-white transition-all shadow-sm shrink-0"
         >
-          <ExternalLink className="w-5 h-5 transition-transform group-hover:scale-110" />
+          <ExternalLink className="w-4 h-4 transition-transform group-hover:scale-110" />
         </Link>
       </div>
 
-      <Link href={`/internships/${internship.id}`} onClick={handleCardClick} className="flex-1 space-y-4">
-        <div className="flex items-center gap-3 text-primary/30 font-black text-[10px] uppercase tracking-[0.2em]">
-          <Building2 className="w-4 h-4" />
-          {internship.organization}
+      <Link
+        href={`/internships/${internship.id}`}
+        onClick={handleCardClick}
+        className="flex-1 space-y-3"
+      >
+        <div className="flex items-center gap-2 text-[#4A6B90] font-bold text-[11px] uppercase tracking-[0.14em]">
+          <Building2 className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{internship.organization}</span>
         </div>
-        <h3 className="text-2xl font-black text-primary mb-2 group-hover:text-primary leading-tight tracking-tight">
+        <h3 className="text-xl font-bold text-[#132F54] group-hover:text-[#1E5696] transition-colors leading-snug tracking-tight">
           {internship.title}
         </h3>
 
-        <div className="grid grid-cols-2 gap-4 pt-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-primary/50">
-            <div className="w-1.5 h-1.5 bg-primary/20 rounded-full" />
-            {internship.location}
+        <div className="grid grid-cols-1 gap-1.5 pt-2">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#4A688A]">
+            <span className="w-1.5 h-1.5 bg-[#3B76B8]/50 rounded-full shrink-0" />
+            <span className="truncate">{internship.location}</span>
           </div>
-          <div className="flex items-center gap-2 text-xs font-bold text-primary/50">
-            <div className="w-1.5 h-1.5 bg-primary/20 rounded-full" />
-            Until {internship.deadline}
+          <div className="flex items-center gap-2 text-xs font-medium text-[#4A688A]">
+            <span className="w-1.5 h-1.5 bg-sky-500/60 rounded-full shrink-0" />
+            <span>Until {internship.deadline}</span>
           </div>
         </div>
       </Link>
 
-      <div className="mt-10 pt-8 border-t border-primary/5 flex items-center justify-between">
-        <div>
-          <span className="block text-[10px] text-primary/20 uppercase font-black tracking-[0.2em] mb-1">Monthly Yield</span>
-          <span className="text-xl font-black text-primary tracking-tight">{internship.stipend}</span>
+      <div className="mt-6 pt-5 border-t border-[#14335A]/8 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <span className="block text-[10px] text-[#5B7898] uppercase font-bold tracking-widest mb-0.5">
+            Monthly Yield
+          </span>
+          <span className="text-sm sm:text-base font-extrabold text-[#132F54] tracking-tight block truncate">
+            {internship.stipend}
+          </span>
         </div>
-        <Link 
+        <Link
           href={`/internships/${internship.id}`}
           onClick={handleCardClick}
           title={`View full details and application steps for ${internship.title} at ${internship.organization}`}
-          className="px-8 py-3.5 rounded-2xl bg-primary/5 text-primary font-black text-[10px] uppercase tracking-[0.2em] hover:bg-primary hover:text-milk transition-all shadow-xl shadow-black/5"
+          className="px-5 py-2.5 rounded-full bg-[#EBF3FB] text-[#14335A] font-bold text-xs tracking-wide hover:bg-[#14335A] hover:text-white transition-all shadow-sm shrink-0"
         >
           Apply Now
         </Link>

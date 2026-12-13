@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -7,6 +7,12 @@ import FirebaseAnalytics from "@/components/FirebaseAnalytics";
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
   title: "Winter Internships 2026 | Verified IIT, NIT & Corporate Opportunities",
@@ -32,7 +38,7 @@ export default function RootLayout({
         crossOrigin="anonymous" 
         strategy="afterInteractive"
       />
-      <body className={`${inter.variable} font-sans selection:bg-primary selection:text-milk`}>
+      <body className={`${inter.variable} ${playfair.variable} font-sans selection:bg-primary selection:text-white antialiased`}>
         <FirebaseAnalytics />
         <Navbar />
         {children}

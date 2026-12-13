@@ -1,24 +1,39 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Search, Command, ChevronDown } from "lucide-react";
+import { Search, Command, ChevronDown, Snowflake } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchModal from "./SearchModal";
+import WaitlistModal from "./WaitlistModal";
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
+  const aboutRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setIsSearchOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setIsAboutOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (aboutRef.current && !aboutRef.current.contains(e.target as Node)) {
+        setIsAboutOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const aboutLinks = [
@@ -31,43 +46,62 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-6 left-1/2 -translate-x-1/2 z-[150] w-[95%] max-w-5xl">
-        <div className="bg-white/80 backdrop-blur-3xl border border-primary/5 px-8 py-4 rounded-[32px] shadow-2xl shadow-primary/5 flex items-center justify-between group">
-          <Link href="/" className="flex items-center gap-2.5 outline-none">
-            <div className="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 rotate-3 group-hover:rotate-0 transition-all">
-              <img src="/logo.svg" alt="Logo" className="w-7 h-7" />
+      <nav className="fixed top-5 left-1/2 -translate-x-1/2 z-[150] w-[94%] max-w-[880px]">
+        <div className="glass-frost rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            aria-label="Winter Internships 2026 Home"
+            className="flex items-center gap-2.5 outline-none group shrink-0"
+          >
+            <div className="w-10 h-10 rounded-full frost-pill-btn flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+              <Snowflake className="w-5 h-5 text-white transition-transform duration-500 group-hover:rotate-45" />
             </div>
           </Link>
-          
-          <div className="hidden lg:flex items-center gap-10 text-xs font-black uppercase tracking-widest text-primary/40">
-            <Link href="/#explorer" className="hover:text-primary transition-all hover:scale-105">Explorer</Link>
-            <Link href="/#institutes" className="hover:text-primary transition-all hover:scale-105">Institutes</Link>
-            
-            <div 
-              className="relative py-2"
+
+          <div className="hidden lg:flex items-center gap-8 text-[13px] font-semibold text-[#18375D]">
+            <Link href="/#explorer" className="hover:text-[#0C203B] transition-colors">
+              Explorer
+            </Link>
+            <Link href="/#institutes" className="hover:text-[#0C203B] transition-colors">
+              Institutes
+            </Link>
+
+            <div
+              ref={aboutRef}
+              className="relative py-1"
               onMouseEnter={() => setIsAboutOpen(true)}
               onMouseLeave={() => setIsAboutOpen(false)}
             >
-              <button className="flex items-center gap-1.5 hover:text-primary transition-all cursor-pointer outline-none">
+              <button
+                type="button"
+                aria-expanded={isAboutOpen}
+                onClick={() => setIsAboutOpen((prev) => !prev)}
+                className="flex items-center gap-1 hover:text-[#0C203B] transition-colors cursor-pointer"
+              >
                 About
-                <ChevronDown className={`w-3 h-3 transition-transform duration-300 ${isAboutOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    isAboutOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
-              
+
               <AnimatePresence>
                 {isAboutOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-56"
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 pt-3 w-52 origin-top"
                   >
-                    <div className="bg-white/90 backdrop-blur-2xl border border-primary/10 rounded-2xl shadow-2xl p-2 overflow-hidden ring-1 ring-primary/5">
+                    <div className="glass-frost rounded-2xl p-1.5 shadow-2xl overflow-hidden">
                       {aboutLinks.map((link) => (
-                        <Link 
+                        <Link
                           key={link.href}
                           href={link.href}
-                          className="block px-4 py-3 rounded-xl hover:bg-primary hover:text-white transition-all text-[10px] font-bold"
+                          onClick={() => setIsAboutOpen(false)}
+                          className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#18375D] hover:bg-[#14335A] hover:text-white transition-colors"
                         >
                           {link.name}
                         </Link>
@@ -79,24 +113,33 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button 
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-2xl border border-primary/5 text-[10px] font-black uppercase tracking-widest text-primary/40 hover:bg-primary/10 transition-all border-dashed border-primary/20"
+              aria-label="Open quick search"
+              className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/65 hover:bg-white/90 border border-white/90 text-[13px] font-medium text-[#345377] shadow-[inset_0_1px_2px_rgba(20,51,90,0.06)] transition-all"
             >
-              <Search className="w-4 h-4" />
-              Search
-              <div className="flex items-center gap-1 px-1.5 py-0.5 bg-white rounded-md border border-primary/5 text-[8px] font-black opacity-60">
-                <Command className="w-2.5 h-2.5" /> K
-              </div>
+              <Search className="w-3.5 h-3.5 text-[#496A90]" />
+              <span className="hidden sm:inline">Search</span>
+              <span className="hidden md:inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#5C7CA1] pl-1">
+                <Command className="w-3 h-3" />K
+              </span>
             </button>
-            <button className="bg-primary text-milk px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-110 active:scale-95 transition-all shadow-xl shadow-primary/20">
+
+            <button
+              type="button"
+              onClick={() => setIsWaitlistOpen(true)}
+              className="frost-pill-btn px-5 py-2.5 rounded-full text-[13px] font-semibold transition-transform hover:scale-[1.03] active:scale-[0.97]"
+            >
               Waitlist
             </button>
           </div>
         </div>
       </nav>
+
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </>
   );
 }

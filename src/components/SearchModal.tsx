@@ -1,30 +1,41 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Command, X, Building2, ArrowRight } from "lucide-react";
+import { Search, Command, X, Building2, ArrowRight, Snowflake } from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import internshipsData from "@/data/internships.json";
 import { Internship } from "@/hooks/useSearchAndFilter";
 import Link from "next/link";
 import { trackSearch } from "@/lib/firebase";
 
-export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export default function SearchModal({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+      setTimeout(() => inputRef.current?.focus(), 80);
     }
   }, [isOpen]);
 
   const results = useMemo(() => {
     if (query.trim().length <= 1) return [];
-    return (internshipsData as Internship[]).filter(i => 
-      (i.title || "").toLowerCase().includes(query.toLowerCase()) ||
-      (i.organization || "").toLowerCase().includes(query.toLowerCase()) ||
-      (i.tags || []).some(t => t.toLowerCase().includes(query.toLowerCase()))
-    ).slice(0, 8);
+    return (internshipsData as Internship[])
+      .filter(
+        (i) =>
+          (i.title || "").toLowerCase().includes(query.toLowerCase()) ||
+          (i.organization || "").toLowerCase().includes(query.toLowerCase()) ||
+          (i.tags || []).some((t) =>
+            t.toLowerCase().includes(query.toLowerCase())
+          )
+      )
+      .slice(0, 8);
   }, [query]);
 
   useEffect(() => {
@@ -41,91 +52,118 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
     onClose();
   };
 
-  // Handle Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        onClose(); // Toggle if already open, but here it's easier to just call the parent toggle
+      if (e.key === "Escape" && isOpen) {
+        handleClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  });
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] px-4 md:px-0">
+        <div
+          className="fixed inset-0 z-[200] flex items-start justify-center pt-[14vh] px-4 md:px-0"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick internship search"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="absolute inset-0 bg-primary/40 backdrop-blur-xl"
+            className="absolute inset-0 bg-[#0F2747]/45 backdrop-blur-md"
           />
-          
+
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative w-full max-w-2xl bg-white rounded-[40px] shadow-2xl overflow-hidden border border-primary/5"
+            exit={{ opacity: 0, scale: 0.94, y: 16 }}
+            transition={{ duration: 0.18 }}
+            className="relative w-full max-w-2xl glass-frost rounded-[32px] shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-4 p-8 border-b border-primary/5 bg-primary/[0.02]">
-              <Search className="w-6 h-6 text-primary/40" />
+            <div className="flex items-center gap-4 p-6 border-b border-[#14335A]/10 bg-white/50">
+              <Search className="w-5 h-5 text-[#3B5E86]" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search across 640+ elite internships..."
-                className="flex-1 bg-transparent border-none outline-none text-xl font-bold text-primary placeholder:text-primary/20"
+                className="flex-1 bg-transparent border-none outline-none text-lg font-semibold text-[#132F54] placeholder:text-[#5B7696]"
               />
-              <div className="hidden md:flex items-center gap-1.5 px-2 py-1 bg-white rounded-lg border border-primary/5 text-[10px] font-black tracking-widest text-primary/40 shadow-sm">
+              <div className="hidden md:flex items-center gap-1 px-2 py-1 bg-white/80 rounded-lg border border-white text-[10px] font-bold tracking-wider text-[#3B5E86] shadow-sm">
                 <Command className="w-3 h-3" /> K
               </div>
-              <button onClick={onClose} className="p-2 hover:bg-primary/5 rounded-xl transition-all">
-                <X className="w-5 h-5 text-primary/20" />
+              <button
+                type="button"
+                onClick={handleClose}
+                aria-label="Close search"
+                className="p-2 hover:bg-[#14335A]/10 rounded-xl transition-colors"
+              >
+                <X className="w-5 h-5 text-[#3B5E86]" />
               </button>
             </div>
 
-            <div className="max-h-[60vh] overflow-y-auto p-4 custom-scrollbar">
+            <div className="max-h-[58vh] overflow-y-auto p-4">
               {results.length > 0 ? (
-                <div className="space-y-2">
-                  <div className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary/20">Top Matches</div>
+                <div className="space-y-1.5">
+                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#4A688A]">
+                    Top Matches
+                  </div>
                   {results.map((result) => (
                     <Link
                       key={result.id}
                       href={`/internships/${result.id}`}
                       onClick={handleClose}
-                      className="flex items-center gap-4 p-4 hover:bg-primary/5 rounded-3xl transition-all group"
+                      className="flex items-center gap-4 p-3.5 hover:bg-white/80 rounded-2xl transition-all group"
                     >
-                      <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:bg-primary group-hover:text-milk transition-all">
-                        <Building2 className="w-6 h-6" />
+                      <div className="w-11 h-11 rounded-xl bg-[#14335A]/10 text-[#14335A] flex items-center justify-center group-hover:bg-[#14335A] group-hover:text-white transition-all shrink-0">
+                        <Building2 className="w-5 h-5" />
                       </div>
-                      <div className="flex-1">
-                        <div className="font-bold text-primary text-lg">{result.title}</div>
-                        <div className="text-sm text-primary/40 font-medium">{result.organization} • {result.location}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-[#132F54] text-base truncate">
+                          {result.title}
+                        </div>
+                        <div className="text-xs text-[#4A688A] font-medium truncate">
+                          {result.organization} • {result.location}
+                        </div>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-primary/20 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-[#4A688A] opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all shrink-0" />
                     </Link>
                   ))}
                 </div>
               ) : query.length > 1 ? (
-                <div className="py-20 text-center">
-                  <div className="text-4xl mb-4">🔍</div>
-                  <div className="text-xl font-bold text-primary mb-2">No signals found</div>
-                  <div className="text-sm text-primary/40">Try searching for &quot;IIT&quot;, &quot;Marketing&quot; or &quot;Remote&quot;</div>
+                <div className="py-16 text-center">
+                  <Snowflake className="w-8 h-8 text-[#3B76B8] mx-auto mb-3" />
+                  <div className="font-serif text-xl font-bold text-[#132F54] mb-1">
+                    No signals found
+                  </div>
+                  <div className="text-sm text-[#4A688A]">
+                    Try searching for &quot;IIT&quot;, &quot;IOCL&quot; or &quot;Remote&quot;
+                  </div>
                 </div>
               ) : (
-                <div className="p-4 space-y-4">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-primary/20 px-4">Trending Explorations</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {["IIT Winter Internships", "Google STEP 2026", "Corporate Strategy", "Remote Dev Roles"].map((val) => (
-                      <button 
+                <div className="p-3 space-y-3">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#4A688A] px-2">
+                    Trending Explorations
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {[
+                      "IIT Winter Internships",
+                      "Google STEP 2026",
+                      "Krutrim Indic LLM",
+                      "Remote Dev Roles",
+                    ].map((val) => (
+                      <button
                         key={val}
+                        type="button"
                         onClick={() => setQuery(val.split(" ")[0])}
-                        className="p-4 text-left bg-primary/[0.02] hover:bg-primary/5 rounded-2xl border border-primary/5 transition-all font-bold text-primary/60 text-sm"
+                        className="p-3.5 text-left bg-white/60 hover:bg-white/90 rounded-2xl border border-white transition-all font-semibold text-[#18375D] text-sm"
                       >
                         {val}
                       </button>
@@ -135,12 +173,12 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
               )}
             </div>
 
-            <div className="p-4 bg-primary text-milk/40 text-[10px] font-black uppercase tracking-widest flex justify-between items-center">
+            <div className="px-5 py-3 bg-[#14335A] text-sky-100/70 text-[10px] font-bold uppercase tracking-widest flex justify-between items-center">
               <div className="flex gap-4">
-                <span>↑↓ Navigate</span>
-                <span>Enter Select</span>
+                <span>Type to filter</span>
+                <span>Click to open</span>
               </div>
-              <div className="flex gap-4">
+              <div>
                 <span>Esc Close</span>
               </div>
             </div>
