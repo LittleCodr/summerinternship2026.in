@@ -1,12 +1,11 @@
 import { Metadata } from "next";
-import internshipsData from "@/data/internships.json";
-import { type Internship } from "@/hooks/useSearchAndFilter";
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import InternshipDetailContent from "@/components/InternshipDetailContent";
+import { ALL_INTERNSHIPS, getRelatedInternships } from "@/lib/internships";
 
 // Cloudflare Edge Runtime Fix
-export const runtime = 'edge';
+export const runtime = "edge";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -14,7 +13,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const internship = (internshipsData as Internship[]).find(i => i.id === id);
+  const internship = ALL_INTERNSHIPS.find((i) => i.id === id);
 
   if (!internship) {
     return {
@@ -22,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${internship.title} Internship at ${internship.organization} - Winter Internships 2026`;
-  const description = `Apply for the ${internship.title} program at ${internship.organization} in ${internship.location}. Duration: ${internship.duration}, Stipend: ${internship.stipend}. Deadline: ${internship.deadline}.`;
+  const title = `${internship.title} at ${internship.organization} | Winter Internships 2026`;
+  const description = `Apply for ${internship.title} at ${internship.organization} (${internship.location}, ${internship.normalizedWorkMode}). Duration: ${internship.normalizedDuration}, Stipend: ${internship.stipend}. Deadline: ${internship.deadline}.`;
 
   const isValidDate = (d?: string) => Boolean(d && !isNaN(Date.parse(d)));
 
@@ -37,16 +36,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "article",
-      publishedTime: isValidDate(internship.datePosted) ? new Date(internship.datePosted!).toISOString() : undefined,
-      modifiedTime: isValidDate(internship.updatedAt) ? new Date(internship.updatedAt!).toISOString() : undefined,
+      publishedTime: isValidDate(internship.datePosted)
+        ? new Date(internship.datePosted!).toISOString()
+        : undefined,
+      modifiedTime: isValidDate(internship.updatedAt)
+        ? new Date(internship.updatedAt!).toISOString()
+        : undefined,
       url: `https://summerinternship2026.in/internships/${id}`,
       siteName: "Winter Internships 2026",
       images: [
         {
-          url: "/logo.svg", // Fallback to logo
-          width: 800,
-          height: 600,
-          alt: `${internship.organization} Logo`,
+          url: "/images/winter-aurora.jpg",
+          width: 1200,
+          height: 675,
+          alt: `${internship.organization} Internship`,
         },
       ],
     },
@@ -60,18 +63,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InternshipDetailPage({ params }: Props) {
   const { id } = await params;
-  const internship = (internshipsData as Internship[]).find(i => i.id === id);
+  const internship = ALL_INTERNSHIPS.find((i) => i.id === id);
 
   if (!internship) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-milk px-6">
-        <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-primary/20 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-primary mb-2">Internship Not Found</h1>
-          <p className="text-primary/40 mb-8">The opportunity you're looking for might have expired or been moved.</p>
-          <Link 
+      <div className="min-h-screen flex items-center justify-center bg-[#EDF5FF] px-6">
+        <div className="text-center glass-frost rounded-3xl p-10 max-w-md">
+          <AlertCircle className="w-14 h-14 text-[#3986D8] mx-auto mb-4" />
+          <h1 className="font-serif text-2xl font-bold text-[#102D55] mb-2">
+            Internship Not Found
+          </h1>
+          <p className="text-sm text-[#7188A5] mb-7">
+            The opportunity you&apos;re looking for might have been moved or updated.
+          </p>
+          <Link
             href="/"
-            className="bg-primary text-milk px-8 py-3 rounded-2xl font-bold inline-block hover:scale-105 transition-all text-sm uppercase tracking-widest"
+            className="frost-pill-btn px-7 py-3 rounded-full font-semibold inline-block text-sm"
           >
             Back to Discovery
           </Link>
@@ -80,84 +87,130 @@ export default async function InternshipDetailPage({ params }: Props) {
     );
   }
 
-  const fullDescription = internship.contentBlocks
-    ?.map((block) => `<p>${block.content}</p>${block.list ? `<ul>${block.list.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}`)
-    .join('') || `${internship.title} opportunity at ${internship.organization}`;
+  const related = getRelatedInternships(internship, 3);
 
-  // Validate dates for Schema.org
+  const fullDescription =
+    internship.contentBlocks
+      ?.map(
+        (block) =>
+          `${block.content ? `<p>${block.content}</p>` : ""}${
+            block.list
+              ? `<ul>${block.list.map((l) => `<li>${l}</li>`).join("")}</ul>`
+              : ""
+          }`
+      )
+      .join("") || `${internship.title} opportunity at ${internship.organization}`;
+
   const isValidDate = (d?: string) => Boolean(d && !isNaN(Date.parse(d)));
 
   const validThrough = isValidDate(internship.deadline)
-    ? new Date(internship.deadline.includes("T") ? internship.deadline : `${internship.deadline}T23:59:59Z`).toISOString()
+    ? new Date(
+        internship.deadline.includes("T")
+          ? internship.deadline
+          : `${internship.deadline}T23:59:59Z`
+      ).toISOString()
     : undefined;
 
   const datePosted = isValidDate(internship.datePosted)
     ? new Date(internship.datePosted!).toISOString()
     : new Date().toISOString();
 
-  // Extract numeric stipend if available for schema
-  const stipendMatch = internship.stipend?.match(/(\d[\d,]*)/);
-  const numericSalary = stipendMatch ? parseInt(stipendMatch[1].replace(/,/g, ''), 10) : undefined;
-
-  // Google Job Posting Schema (for SEO indexing)
-  const schema: Record<string, unknown> = {
+  // Google JobPosting Schema
+  const jobSchema: Record<string, unknown> = {
     "@context": "https://schema.org/",
     "@type": "JobPosting",
-    "title": internship.title,
-    "description": fullDescription,
-    "datePosted": datePosted,
-    "employmentType": "INTERN",
-    "hiringOrganization": {
+    title: internship.title,
+    description: fullDescription,
+    datePosted,
+    employmentType: "INTERN",
+    hiringOrganization: {
       "@type": "Organization",
-      "name": internship.organization,
-      "sameAs": internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL" ? internship.applyUrl : "https://summerinternship2026.in",
-      "logo": "https://summerinternship2026.in/logo.svg"
+      name: internship.organization,
+      sameAs:
+        internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL"
+          ? internship.applyUrl
+          : "https://summerinternship2026.in",
+      logo: "https://summerinternship2026.in/logo.svg",
     },
-    "jobLocation": {
+    jobLocation: {
       "@type": "Place",
-      "address": {
+      address: {
         "@type": "PostalAddress",
-        "addressLocality": internship.location,
-        "addressCountry": "IN"
-      }
-    }
+        addressLocality: internship.location,
+        addressCountry: "IN",
+      },
+    },
   };
 
   if (validThrough) {
-    schema["validThrough"] = validThrough;
+    jobSchema["validThrough"] = validThrough;
   }
 
-  if (internship.workMode === "Remote") {
-    schema["jobLocationType"] = "TELECOMMUTE";
-    schema["applicantLocationRequirements"] = {
+  if (internship.normalizedWorkMode === "Remote") {
+    jobSchema["jobLocationType"] = "TELECOMMUTE";
+    jobSchema["applicantLocationRequirements"] = {
       "@type": "Country",
-      "name": "India"
+      name: "India",
     };
   }
 
-  if (numericSalary && internship.stipend !== "Unpaid") {
-    schema["baseSalary"] = {
+  if (internship.stipendValue > 0 && internship.isPaid) {
+    jobSchema["baseSalary"] = {
       "@type": "MonetaryAmount",
-      "currency": "INR",
-      "value": {
+      currency: "INR",
+      value: {
         "@type": "QuantitativeValue",
-        "value": numericSalary,
-        "unitText": "MONTH"
-      }
+        value: internship.stipendValue,
+        unitText: "MONTH",
+      },
     };
   }
 
   if (internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL") {
-    schema["directApply"] = true;
+    jobSchema["directApply"] = true;
   }
+
+  // BreadcrumbList Schema
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://summerinternship2026.in",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: internship.organization,
+        item: `https://summerinternship2026.in/${
+          internship.isIIT || internship.isNIT || internship.isIIIT
+            ? "institutes"
+            : "companies"
+        }/${internship.orgSlug}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: internship.title,
+        item: `https://summerinternship2026.in/internships/${internship.id}`,
+      },
+    ],
+  };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }}
       />
-      <InternshipDetailContent internship={internship} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <InternshipDetailContent internship={internship} related={related} />
     </>
   );
 }

@@ -1,124 +1,128 @@
 "use client";
 
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
-  GraduationCap,
   Landmark,
+  Building2,
   Code2,
   Briefcase,
-  Globe,
+  Laptop,
   Shield,
+  FlaskConical,
   Snowflake,
   ArrowRight,
 } from "lucide-react";
-import { CardSnowCap } from "./SnowCap";
+import { getPlatformStats } from "@/lib/internships";
 
-const categories = [
-  {
-    id: "IIT",
-    name: "IIT Internships",
-    icon: GraduationCap,
-    count: "120+",
-    snowCap: true,
-    icicles: true,
-  },
-  {
-    id: "NIT",
-    name: "NIT Internships",
-    icon: Landmark,
-    count: "240+",
-    snowCap: false,
-    icicles: false,
-  },
-  {
-    id: "IIIT",
-    name: "IIIT Internships",
-    icon: Code2,
-    count: "80+",
-    snowCap: true,
-    icicles: false,
-  },
-  {
-    id: "Corporate",
-    name: "Corporate Roles",
-    icon: Briefcase,
-    count: "150+",
-    snowCap: true,
-    icicles: false,
-  },
-  {
-    id: "Remote",
-    name: "Remote",
-    icon: Globe,
-    count: "40+",
-    snowCap: false,
-    icicles: false,
-  },
-  {
-    id: "Govt",
-    name: "Govt Roles",
-    icon: Shield,
-    count: "50+",
-    snowCap: false,
-    icicles: false,
-  },
-];
+export type CategoryFilterKey =
+  | "All"
+  | "IIT"
+  | "NIT"
+  | "IIIT"
+  | "Corporate"
+  | "Remote"
+  | "Government"
+  | "Research"
+  | "Winter";
 
 export default function CategoryExplorer({
+  activeCategory,
   onCategorySelect,
 }: {
-  onCategorySelect?: (category: string) => void;
+  activeCategory?: string;
+  onCategorySelect?: (category: CategoryFilterKey) => void;
 }) {
+  const stats = useMemo(() => getPlatformStats(), []);
+
+  const categories: {
+    id: CategoryFilterKey;
+    name: string;
+    count: number;
+    icon: typeof Landmark;
+  }[] = [
+    { id: "IIT", name: "IIT Internships", count: stats.iit, icon: Landmark },
+    { id: "NIT", name: "NIT Internships", count: stats.nit, icon: Building2 },
+    { id: "IIIT", name: "IIIT Internships", count: stats.iiit, icon: Code2 },
+    { id: "Corporate", name: "Corporate Roles", count: stats.corporate, icon: Briefcase },
+    { id: "Remote", name: "Remote Internships", count: stats.remote, icon: Laptop },
+    { id: "Government", name: "Govt. Roles", count: stats.govt, icon: Shield },
+    { id: "Research", name: "Research Internships", count: stats.research, icon: FlaskConical },
+    { id: "Winter", name: "Winter Programs", count: stats.winter, icon: Snowflake },
+  ];
+
   return (
-    <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16" id="institutes">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16" id="institutes">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Snowflake className="w-5 h-5 text-[#183B66]" />
-            <h2 className="text-xl sm:text-2xl font-bold text-[#132F54] tracking-tight">
-              Explore Categories
-            </h2>
-          </div>
-          <p className="text-sm text-[#355276] font-medium">
-            Curated opportunities grouped by institution and type.
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#102D55] tracking-tight mb-1.5">
+            Explore by Category
+          </h2>
+          <p className="text-sm sm:text-base text-[#7188A5] font-medium">
+            Find internships that match your interest, domain, and career goals.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => onCategorySelect?.("All")}
-          className="self-start sm:self-auto text-sm font-semibold text-[#183B66] hover:text-[#0E2440] flex items-center gap-1.5 group transition-colors"
+          className="self-start sm:self-auto text-sm font-semibold text-[#102D55] hover:text-[#3986D8] flex items-center gap-1.5 group transition-colors"
         >
-          <span>View all</span>
+          <span>View All Categories</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-        {categories.map((category, index) => (
-          <motion.button
-            key={category.id}
-            type="button"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: index * 0.04 }}
-            whileHover={{ y: -4 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => onCategorySelect?.(category.id)}
-            className="relative rounded-2xl bg-white/58 hover:bg-white/82 backdrop-blur-xl border border-white/90 px-4 py-5 shadow-[0_12px_32px_-8px_rgba(19,47,84,0.12)] hover:shadow-[0_18px_40px_-8px_rgba(19,47,84,0.18)] transition-all cursor-pointer group flex flex-col items-center text-center"
-          >
-            {category.snowCap && <CardSnowCap showIcicles={category.icicles} />}
-            <div className="w-11 h-11 rounded-xl bg-white/75 border border-white flex items-center justify-center mb-3.5 shadow-[0_4px_12px_rgba(20,51,90,0.06)] group-hover:scale-105 transition-transform">
-              <category.icon className="w-5 h-5 text-[#183B66]" strokeWidth={1.9} />
-            </div>
-            <h3 className="text-[13px] sm:text-sm font-bold text-[#132F54] mb-1 leading-tight">
-              {category.name}
-            </h3>
-            <span className="text-xs font-medium text-[#4D6C8E]">
-              {category.count} listings
-            </span>
-          </motion.button>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {categories.map((cat, idx) => {
+          const isSelected = activeCategory === cat.id;
+          return (
+            <motion.button
+              key={cat.id}
+              type="button"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.03 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.99 }}
+              onClick={() => onCategorySelect?.(cat.id)}
+              className={`group rounded-2xl p-5 flex items-center justify-between gap-3 text-left transition-all border ${
+                isSelected
+                  ? "bg-gradient-to-br from-[#1B4A88] to-[#09264B] text-white border-[#3986D8] shadow-[0_14px_34px_-8px_rgba(9,38,75,0.45)]"
+                  : "bg-white/80 hover:bg-gradient-to-br hover:from-[#1B4A88] hover:to-[#09264B] text-[#102D55] hover:text-white border-[#DCEBFA] hover:border-[#3986D8] shadow-[0_8px_24px_-8px_rgba(9,38,75,0.08)]"
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    isSelected
+                      ? "bg-white/15 text-white"
+                      : "bg-[#EDF5FF] text-[#102D55] group-hover:bg-white/15 group-hover:text-white"
+                  }`}
+                >
+                  <cat.icon className="w-5 h-5" strokeWidth={1.85} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-[15px] font-bold truncate">{cat.name}</div>
+                  <div
+                    className={`text-xs font-medium ${
+                      isSelected
+                        ? "text-[#DCEBFA]/85"
+                        : "text-[#7188A5] group-hover:text-[#DCEBFA]/85"
+                    }`}
+                  >
+                    {cat.count} listings
+                  </div>
+                </div>
+              </div>
+              <ArrowRight
+                className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1 ${
+                  isSelected ? "text-white" : "text-[#7188A5] group-hover:text-white"
+                }`}
+              />
+            </motion.button>
+          );
+        })}
       </div>
     </section>
   );

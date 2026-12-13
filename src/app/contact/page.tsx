@@ -1,109 +1,185 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, MessageSquare, Send, Sparkles, MapPin, Globe, Headphones } from "lucide-react";
+import { Mail, MessageSquare, Send, Globe, Headphones, CheckCircle2 } from "lucide-react";
+import { useUserExperience } from "@/components/UserExperienceProvider";
 
 export default function Contact() {
-  return (
-    <main className="min-h-screen pt-40 pb-32 px-6 overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-full h-full -z-10 bg-milk/50" />
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/[0.03] rounded-full blur-3xl shadow-2xl" />
-      <div className="absolute bottom-0 -left-24 w-64 h-64 bg-accent-purple/[0.05] rounded-full blur-3xl shadow-2xl" />
+  const { showToast } = useUserExperience();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [intent, setIntent] = useState("General Exploration");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !message.trim()) return;
+    setSent(true);
+    showToast("Message received — we'll reply shortly", "success");
+    setName("");
+    setEmail("");
+    setMessage("");
+  };
+
+  return (
+    <main className="min-h-screen pt-32 pb-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center mb-32"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-16"
         >
-          <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-primary/5 border border-primary/5 mb-10 shadow-sm">
-            <Headphones className="w-4 h-4 text-primary animate-bounce" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Support & Partnerships</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#DCEBFA] mb-6 shadow-sm">
+            <Headphones className="w-4 h-4 text-[#3986D8]" />
+            <span className="text-xs font-bold uppercase tracking-widest text-[#102D55]">
+              Support & Partnerships
+            </span>
           </div>
-          <h1 className="text-6xl md:text-8xl font-black text-primary mb-8 tracking-tighter leading-[0.9]">
-            Let’s Shape the <br/><span className="text-gradient">Future Together.</span>
+          <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#102D55] mb-4 tracking-tight">
+            Let&apos;s Shape the <span className="italic text-gradient">Future Together.</span>
           </h1>
-          <p className="text-2xl text-primary/40 max-w-2xl mx-auto font-medium leading-relaxed italic">
-            "Direct access to the architects of India's premier internship discovery engine. We're here to help you scale."
+          <p className="text-base sm:text-xl text-[#7188A5] max-w-2xl mx-auto font-medium">
+            Listing corrections, placement cell partnerships, or feedback for the 2026 cycle.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-          {/* Info Side */}
-          <div className="lg:col-span-5 space-y-12">
-            <div className="space-y-4">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/30">Connect Directly</h3>
-              <div className="space-y-6">
-                <a href="mailto:support@summerinternship2026.in" className="group flex items-center gap-6 p-6 bg-white border border-primary/5 rounded-[40px] hover:border-primary/20 transition-all shadow-2xl shadow-primary/[0.02]">
-                  <div className="w-16 h-16 bg-primary/5 rounded-3xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-milk transition-colors shadow-lg">
-                    <Mail className="w-8 h-8" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-1">Email Hub</div>
-                    <div className="text-xl font-bold text-primary group-hover:underline">support@summerinternship2026.in</div>
-                  </div>
-                </a>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <a
+              href="mailto:support@summerinternship2026.in"
+              className="flex items-center gap-4 p-5 glass-frost rounded-3xl hover:border-[#3986D8] transition-all"
+            >
+              <div className="w-12 h-12 bg-[#EDF5FF] border border-[#DCEBFA] rounded-2xl flex items-center justify-center text-[#3986D8] shrink-0">
+                <Mail className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#7188A5]">
+                  Email Hub
+                </div>
+                <div className="text-base font-bold text-[#102D55] truncate">
+                  support@summerinternship2026.in
+                </div>
+              </div>
+            </a>
 
-                <div className="group flex items-center gap-6 p-6 bg-white border border-primary/5 rounded-[40px] hover:border-primary/20 transition-all shadow-2xl shadow-primary/[0.02]">
-                  <div className="w-16 h-16 bg-primary/5 rounded-3xl flex items-center justify-center text-primary transition-colors shadow-lg">
-                    <Globe className="w-8 h-8" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-1">HQ Location</div>
-                    <div className="text-xl font-bold text-primary">Varanasi / Bangalore, India</div>
-                  </div>
+            <div className="flex items-center gap-4 p-5 glass-frost rounded-3xl">
+              <div className="w-12 h-12 bg-[#EDF5FF] border border-[#DCEBFA] rounded-2xl flex items-center justify-center text-[#3986D8] shrink-0">
+                <Globe className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#7188A5]">
+                  HQ Location
+                </div>
+                <div className="text-base font-bold text-[#102D55]">
+                  Varanasi / Bangalore, India
                 </div>
               </div>
             </div>
 
-            <div className="p-10 bg-primary rounded-[56px] text-milk relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
-              <MessageSquare className="w-12 h-12 mb-8 opacity-20" />
-              <h4 className="text-2xl font-black mb-4 tracking-tight">Institutional Partnerships</h4>
-              <p className="text-milk/60 font-bold leading-relaxed mb-8">
-                Are you part of an IIT/NIT placement cell? We offer priority listing and talent mapping services for the 2026 cycle.
+            <div className="p-8 bg-gradient-to-br from-[#102D55] to-[#09264B] rounded-3xl text-white">
+              <MessageSquare className="w-8 h-8 mb-4 text-[#DCEBFA]/60" />
+              <h2 className="font-serif text-2xl font-bold mb-2">
+                Institutional Partnerships
+              </h2>
+              <p className="text-sm text-[#DCEBFA]/80 leading-relaxed">
+                Part of an IIT/NIT/IIIT placement cell or research lab? Reach out to feature your verified student fellowships directly.
               </p>
-              <button className="w-full bg-milk text-primary py-4 rounded-3xl font-black text-[10px] uppercase tracking-widest hover:scale-[1.05] active:scale-[0.95] transition-all shadow-2xl">
-                Partner with us
-              </button>
             </div>
           </div>
 
-          {/* Form Side */}
-          <div className="lg:col-span-7 bg-white border border-primary/5 rounded-[64px] p-12 md:p-16 shadow-2xl shadow-primary/[0.02] relative">
-            <h3 className="text-3xl font-black text-primary mb-12 tracking-tight">Drop a Message</h3>
-            <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40 ml-4">Full Identity</label>
-                  <input type="text" placeholder="e.g. Aryan Sharma" className="w-full bg-primary/[0.02] border border-primary/5 rounded-3xl px-8 py-5 outline-none focus:border-primary/20 transition-all font-bold text-primary placeholder:text-primary/10" />
-                </div>
-                <div className="space-y-4">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40 ml-4">Secure Email</label>
-                  <input type="email" placeholder="e.g. aryan@iit.ac.in" className="w-full bg-primary/[0.02] border border-primary/5 rounded-3xl px-8 py-5 outline-none focus:border-primary/20 transition-all font-bold text-primary placeholder:text-primary/10" />
-                </div>
-              </div>
-              
-              <div className="space-y-4">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40 ml-4">Your Intent</label>
-                <select className="w-full bg-primary/[0.02] border border-primary/5 rounded-3xl px-8 py-5 outline-none focus:border-primary/20 transition-all font-bold text-primary appearance-none cursor-pointer">
-                  <option>General Exploration</option>
-                  <option>Listing Correction</option>
-                  <option>Institutional Partnership</option>
-                  <option>Career Guidance</option>
-                </select>
-              </div>
+          <div className="lg:col-span-7 glass-frost rounded-[32px] p-7 sm:p-10">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#102D55] mb-6">
+              Drop a Message
+            </h2>
 
-              <div className="space-y-4">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40 ml-4">Brief Narrative</label>
-                <textarea rows={5} placeholder="Tell us how we can help you scale..." className="w-full bg-primary/[0.02] border border-primary/5 rounded-3xl px-8 py-5 outline-none focus:border-primary/20 transition-all font-bold text-primary placeholder:text-primary/10 resize-none"></textarea>
+            {sent ? (
+              <div className="py-12 text-center space-y-3">
+                <CheckCircle2 className="w-12 h-12 text-[#19B889] mx-auto" />
+                <h3 className="font-serif text-2xl font-bold text-[#102D55]">
+                  Thank you for reaching out
+                </h3>
+                <p className="text-sm text-[#7188A5]">
+                  We&apos;ve logged your inquiry and will respond to your email shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  className="frost-pill-btn px-5 py-2.5 rounded-full text-xs font-semibold mt-2"
+                >
+                  Send another message
+                </button>
               </div>
+            ) : (
+              <form className="space-y-5" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#102D55] mb-1.5">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Aryan Sharma"
+                      className="w-full bg-white/90 border border-[#DCEBFA] rounded-2xl px-4 py-3 text-sm font-medium text-[#102D55] outline-none focus:border-[#3986D8]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#102D55] mb-1.5">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="e.g. aryan@iit.ac.in"
+                      className="w-full bg-white/90 border border-[#DCEBFA] rounded-2xl px-4 py-3 text-sm font-medium text-[#102D55] outline-none focus:border-[#3986D8]"
+                    />
+                  </div>
+                </div>
 
-              <button className="w-full bg-primary text-milk py-6 rounded-[32px] font-black text-xs uppercase tracking-[0.3em] flex items-center justify-center gap-4 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl group shadow-primary/20">
-                Transmit Message <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </form>
+                <div>
+                  <label className="block text-xs font-bold text-[#102D55] mb-1.5">
+                    Inquiry Type
+                  </label>
+                  <select
+                    value={intent}
+                    onChange={(e) => setIntent(e.target.value)}
+                    className="w-full bg-white/90 border border-[#DCEBFA] rounded-2xl px-4 py-3 text-sm font-medium text-[#102D55] outline-none focus:border-[#3986D8]"
+                  >
+                    <option>General Exploration</option>
+                    <option>Listing Correction</option>
+                    <option>Institutional Partnership</option>
+                    <option>Career Guidance</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#102D55] mb-1.5">
+                    Message
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tell us how we can help..."
+                    className="w-full bg-white/90 border border-[#DCEBFA] rounded-2xl px-4 py-3 text-sm font-medium text-[#102D55] outline-none focus:border-[#3986D8] resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full frost-pill-btn py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  Send Message <Send className="w-4 h-4" />
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>

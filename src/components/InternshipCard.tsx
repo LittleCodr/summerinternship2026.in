@@ -1,26 +1,36 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Clock, ExternalLink, Building2, Snowflake } from "lucide-react";
+import {
+  MapPin,
+  Clock,
+  Calendar,
+  Bookmark,
+  BadgeCheck,
+  Briefcase,
+  ArrowUpRight,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
+import { type EnrichedInternship } from "@/lib/internships";
 import { logFirebaseEvent } from "@/lib/firebase";
+import { useUserExperience } from "./UserExperienceProvider";
 
 interface InternshipCardProps {
-  internship: {
-    id: string;
-    title: string;
-    organization: string;
-    category: string;
-    location: string;
-    duration?: string;
-    stipend: string;
-    deadline: string;
-    tags: string[];
-    hubSlug?: string;
-  };
+  internship: EnrichedInternship;
 }
 
 export default function InternshipCard({ internship }: InternshipCardProps) {
+  const { isSaved, toggleSave, markApplied } = useUserExperience();
+  const saved = isSaved(internship.id);
+
+  const initials = internship.organization
+    .split(/[\s\-()]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
   const handleCardClick = () => {
     logFirebaseEvent("select_internship_card", {
       item_id: internship.id,
@@ -31,85 +41,140 @@ export default function InternshipCard({ internship }: InternshipCardProps) {
     });
   };
 
+  const handleApplyClick = () => {
+    logFirebaseEvent("apply_click", {
+      item_id: internship.id,
+      item_name: internship.title,
+      organization: internship.organization,
+      apply_url: internship.applyUrl || "",
+    });
+    markApplied(internship.id, "Applied", internship.title);
+  };
+
+  const applyHref =
+    internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL"
+      ? internship.applyUrl
+      : `https://internshipshub.in/internships/${internship.hubSlug || ""}`;
+
   return (
-    <motion.div
+    <motion.article
       layout
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.25 }}
-      className="group relative bg-white/80 backdrop-blur-xl border border-white/95 rounded-[28px] p-6 sm:p-7 transition-all hover:bg-white/95 hover:border-sky-200/90 shadow-[0_12px_36px_-10px_rgba(20,51,90,0.08)] hover:shadow-[0_24px_54px_-12px_rgba(20,51,90,0.16)] flex flex-col h-full overflow-hidden"
+      exit={{ opacity: 0, scale: 0.97 }}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2 }}
+      className="group bg-white/85 hover:bg-white backdrop-blur-lg border border-[#DCEBFA] hover:border-[#3986D8]/50 rounded-3xl p-5 sm:p-6 shadow-[0_10px_30px_-12px_rgba(9,38,75,0.08)] hover:shadow-[0_20px_48px_-12px_rgba(9,38,75,0.16)] transition-all flex flex-col h-full"
     >
-      {/* Subtle frost accent corner */}
-      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-20 transition-opacity pointer-events-none">
-        <Snowflake className="w-6 h-6 text-[#1E5696]" />
+      {/* Top: Logo + Organization + Verification + Bookmark */}
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href={`/${internship.isIIT || internship.isNIT || internship.isIIIT ? "institutes" : "companies"}/${internship.orgSlug}`}
+            className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#102D55] to-[#3986D8] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm"
+            aria-label={internship.organization}
+          >
+            {initials || "WI"}
+          </Link>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-[#102D55] truncate">
+                {internship.organization}
+              </span>
+              <BadgeCheck
+                className="w-3.5 h-3.5 text-[#19B889] shrink-0"
+                aria-label="Verified listing"
+              />
+            </div>
+            <span className="text-[11px] font-medium text-[#7188A5] block truncate">
+              {internship.domain}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => toggleSave(internship.id, internship.title)}
+          aria-label={saved ? "Remove from saved opportunities" : "Save opportunity"}
+          aria-pressed={saved}
+          className={`p-2 rounded-xl border transition-all shrink-0 ${
+            saved
+              ? "bg-[#102D55] text-white border-[#102D55]"
+              : "bg-[#EDF5FF] text-[#7188A5] border-[#DCEBFA] hover:text-[#102D55] hover:border-[#3986D8]"
+          }`}
+        >
+          <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />
+        </button>
       </div>
 
-      <div className="flex items-start justify-between gap-3 mb-6">
-        <div className="flex gap-2 flex-wrap">
-          <span className="px-3.5 py-1 frost-pill-btn rounded-full text-[10px] font-bold tracking-wider uppercase">
+      {/* Middle: Title + Category Badge + Short Description */}
+      <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#102D55] text-white text-[10px] font-bold uppercase tracking-wider">
             {internship.category}
           </span>
-          {internship.duration && (
-            <span className="px-3 py-1 bg-[#EBF3FB] text-[#355276] border border-[#D4E6F5] rounded-full text-[10px] font-semibold tracking-wide uppercase flex items-center gap-1.5">
-              <Clock className="w-3 h-3 text-[#4B7EB8]" /> {internship.duration}
-            </span>
-          )}
+          <span className="px-2.5 py-0.5 rounded-full bg-[#EDF5FF] text-[#3986D8] border border-[#DCEBFA] text-[10px] font-bold uppercase tracking-wider">
+            {internship.normalizedWorkMode}
+          </span>
         </div>
-        <Link
-          href={`/internships/${internship.id}`}
-          onClick={handleCardClick}
-          aria-label={`View ${internship.title}`}
-          className="w-10 h-10 rounded-xl bg-[#EBF3FB] text-[#14335A] flex items-center justify-center group-hover:bg-[#14335A] group-hover:text-white transition-all shadow-sm shrink-0"
-        >
-          <ExternalLink className="w-4 h-4 transition-transform group-hover:scale-110" />
+
+        <Link href={`/internships/${internship.id}`} onClick={handleCardClick}>
+          <h3 className="text-base sm:text-lg font-bold text-[#102D55] group-hover:text-[#3986D8] transition-colors leading-snug mb-2 line-clamp-2">
+            {internship.title}
+          </h3>
         </Link>
-      </div>
 
-      <Link
-        href={`/internships/${internship.id}`}
-        onClick={handleCardClick}
-        className="flex-1 space-y-3"
-      >
-        <div className="flex items-center gap-2 text-[#4A6B90] font-bold text-[11px] uppercase tracking-[0.14em]">
-          <Building2 className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{internship.organization}</span>
-        </div>
-        <h3 className="text-xl font-bold text-[#132F54] group-hover:text-[#1E5696] transition-colors leading-snug tracking-tight">
-          {internship.title}
-        </h3>
+        <p className="text-xs text-[#7188A5] leading-relaxed line-clamp-2 mb-4">
+          {internship.shortDescription}
+        </p>
 
-        <div className="grid grid-cols-1 gap-1.5 pt-2">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#4A688A]">
-            <span className="w-1.5 h-1.5 bg-[#3B76B8]/50 rounded-full shrink-0" />
+        {/* Metadata Grid */}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 py-3 border-y border-[#DCEBFA]/80 text-[11px] font-medium text-[#102D55]/85">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-[#3986D8] shrink-0" />
             <span className="truncate">{internship.location}</span>
           </div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#4A688A]">
-            <span className="w-1.5 h-1.5 bg-sky-500/60 rounded-full shrink-0" />
-            <span>Until {internship.deadline}</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Clock className="w-3.5 h-3.5 text-[#3986D8] shrink-0" />
+            <span className="truncate">{internship.normalizedDuration}</span>
+          </div>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Wallet className="w-3.5 h-3.5 text-[#19B889] shrink-0" />
+            <span className="truncate font-semibold">{internship.stipend}</span>
+          </div>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Calendar className="w-3.5 h-3.5 text-[#7188A5] shrink-0" />
+            <span className="truncate">By {internship.deadline}</span>
           </div>
         </div>
-      </Link>
-
-      <div className="mt-6 pt-5 border-t border-[#14335A]/8 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <span className="block text-[10px] text-[#5B7898] uppercase font-bold tracking-widest mb-0.5">
-            Monthly Yield
-          </span>
-          <span className="text-sm sm:text-base font-extrabold text-[#132F54] tracking-tight block truncate">
-            {internship.stipend}
-          </span>
-        </div>
-        <Link
-          href={`/internships/${internship.id}`}
-          onClick={handleCardClick}
-          title={`View full details and application steps for ${internship.title} at ${internship.organization}`}
-          className="px-5 py-2.5 rounded-full bg-[#EBF3FB] text-[#14335A] font-bold text-xs tracking-wide hover:bg-[#14335A] hover:text-white transition-all shadow-sm shrink-0"
-        >
-          Apply Now
-        </Link>
       </div>
-    </motion.div>
+
+      {/* Bottom: Posted Date + View Details + Apply Now */}
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-[#7188A5] flex items-center gap-1 truncate">
+          <Briefcase className="w-3 h-3 shrink-0" />
+          {internship.datePosted ? `Posted ${internship.datePosted}` : "2026 Cycle"}
+        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href={`/internships/${internship.id}`}
+            onClick={handleCardClick}
+            className="px-3 py-1.5 rounded-xl bg-[#EDF5FF] hover:bg-[#DCEBFA] text-[#102D55] text-xs font-semibold transition-colors"
+          >
+            View Details
+          </Link>
+          <a
+            href={applyHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleApplyClick}
+            className="frost-pill-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-transform hover:scale-[1.02]"
+          >
+            Apply <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+    </motion.article>
   );
 }

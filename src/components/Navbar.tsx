@@ -2,16 +2,54 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Search, Command, ChevronDown, Snowflake } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  Search,
+  ChevronDown,
+  Snowflake,
+  Bell,
+  Bookmark,
+  User,
+  Menu,
+  X,
+  Home as HomeIcon,
+  Compass,
+  Building2,
+  BookOpen,
+  Info,
+  Check,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchModal from "./SearchModal";
-import WaitlistModal from "./WaitlistModal";
+import { useUserExperience } from "./UserExperienceProvider";
+
+type DropdownKey = "explore" | "institutes" | "resources" | "about" | null;
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
-  const aboutRef = useRef<HTMLDivElement>(null);
+  const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const navRef = useRef<HTMLDivElement>(null);
+  const {
+    savedIds,
+    notifications,
+    unreadCount,
+    markAllNotificationsRead,
+    profile,
+    setIsProfileModalOpen,
+  } = useUserExperience();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -19,7 +57,9 @@ export default function Navbar() {
         e.preventDefault();
         setIsSearchOpen((prev) => !prev);
       } else if (e.key === "Escape") {
-        setIsAboutOpen(false);
+        setOpenDropdown(null);
+        setIsNotifOpen(false);
+        setIsMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -28,82 +68,220 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (aboutRef.current && !aboutRef.current.contains(e.target as Node)) {
-        setIsAboutOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+        setIsNotifOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const aboutLinks = [
-    { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" },
-    { name: "Privacy Policy", href: "/privacy" },
-    { name: "Terms & Conditions", href: "/terms" },
-    { name: "Disclaimer", href: "/disclaimer" },
-  ];
+  const navMenus: Record<
+    Exclude<DropdownKey, null>,
+    { label: string; items: { name: string; href: string; desc?: string }[] }
+  > = {
+    explore: {
+      label: "Explore",
+      items: [
+        { name: "All Live Opportunities", href: "/#explorer", desc: "Browse & filter all 540+ listings" },
+        { name: "Company & PSU Directory", href: "/companies", desc: "Explore 300+ employers & PSUs" },
+        { name: "Remote Internships", href: "/#explorer?filter=Remote", desc: "Work-from-anywhere internships" },
+        { name: "Government & Ministry Roles", href: "/#explorer?filter=Govt", desc: "DEA, CERT-In, RBI, DRDO & more" },
+      ],
+    },
+    institutes: {
+      label: "Institutes",
+      items: [
+        { name: "All Institutes Directory", href: "/institutes", desc: "IITs, NITs, IIITs & National Labs" },
+        { name: "IIT Internships", href: "/#explorer?filter=IIT", desc: "Summer & Winter research fellowships" },
+        { name: "NIT Internships", href: "/#explorer?filter=NIT", desc: "Technical & URI programs" },
+        { name: "IIIT & Research Labs", href: "/#explorer?filter=IIIT", desc: "AI, CS & autonomous centers" },
+      ],
+    },
+    resources: {
+      label: "Resources",
+      items: [
+        { name: "All Prep Guides", href: "/resources", desc: "Complete 2026 preparation library" },
+        { name: "ATS Resume Blueprint", href: "/resources#ats-resume-blueprint-2026", desc: "1-page engineering & research layout" },
+        { name: "Cold-Emailing Professors", href: "/resources#cold-emailing-iit-nit-professors", desc: "IIT/NIT faculty outreach guide" },
+        { name: "PSU & Ministry NOC Checklist", href: "/resources#noc-and-psu-ministry-documentation", desc: "Mandatory documents & verification" },
+      ],
+    },
+    about: {
+      label: "About",
+      items: [
+        { name: "About Us", href: "/about" },
+        { name: "Contact Us", href: "/contact" },
+        { name: "Privacy Policy", href: "/privacy" },
+        { name: "Terms & Conditions", href: "/terms" },
+        { name: "Disclaimer", href: "/disclaimer" },
+      ],
+    },
+  };
+
+  const navBgClass =
+    scrolled || !isHome
+      ? "bg-[#09264B]/95 backdrop-blur-xl border-b border-white/12 shadow-[0_12px_36px_rgba(9,38,75,0.32)]"
+      : "bg-[#09264B]/45 backdrop-blur-md border-b border-white/10";
 
   return (
     <>
-      <nav className="fixed top-5 left-1/2 -translate-x-1/2 z-[150] w-[94%] max-w-[880px]">
-        <div className="glass-frost rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-4">
+      <header ref={navRef} className={`fixed top-0 inset-x-0 z-[150] transition-all duration-300 ${navBgClass}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
+          {/* Left Branding */}
           <Link
             href="/"
+            className="flex items-center gap-3 text-white group shrink-0"
             aria-label="Winter Internships 2026 Home"
-            className="flex items-center gap-2.5 outline-none group shrink-0"
           >
-            <div className="w-10 h-10 rounded-full frost-pill-btn flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-              <Snowflake className="w-5 h-5 text-white transition-transform duration-500 group-hover:rotate-45" />
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center group-hover:bg-white/20 transition-colors">
+              <Snowflake className="w-5 h-5 text-[#DCEBFA] transition-transform duration-500 group-hover:rotate-45" />
+            </div>
+            <div className="leading-tight">
+              <div className="font-serif font-bold text-base sm:text-lg tracking-tight text-white">
+                Winter Internships
+              </div>
+              <div className="text-[10px] font-semibold tracking-[0.35em] text-[#DCEBFA]/75 uppercase">
+                2026
+              </div>
             </div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-8 text-[13px] font-semibold text-[#18375D]">
-            <Link href="/#explorer" className="hover:text-[#0C203B] transition-colors">
-              Explorer
-            </Link>
-            <Link href="/#institutes" className="hover:text-[#0C203B] transition-colors">
-              Institutes
+          {/* Center Navigation */}
+          <nav className="hidden lg:flex items-center gap-1.5" aria-label="Primary navigation">
+            <Link
+              href="/"
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                pathname === "/"
+                  ? "bg-white/15 border border-white/25 text-white shadow-sm"
+                  : "text-[#DCEBFA]/85 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <HomeIcon className="w-3.5 h-3.5" />
+              Home
             </Link>
 
-            <div
-              ref={aboutRef}
-              className="relative py-1"
-              onMouseEnter={() => setIsAboutOpen(true)}
-              onMouseLeave={() => setIsAboutOpen(false)}
+            {(["explore", "institutes", "resources", "about"] as const).map((key) => {
+              const menu = navMenus[key];
+              const isOpen = openDropdown === key;
+              return (
+                <div
+                  key={key}
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown(key)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenDropdown(isOpen ? null : key)}
+                    className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition-all ${
+                      isOpen
+                        ? "bg-white/15 text-white"
+                        : "text-[#DCEBFA]/85 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {menu.label}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute top-full left-0 pt-2.5 w-64 origin-top-left"
+                      >
+                        <div className="bg-[#09264B]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-1.5 shadow-2xl">
+                          {menu.items.map((item) => (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setOpenDropdown(null)}
+                              className="block px-3.5 py-2.5 rounded-xl hover:bg-white/12 transition-colors"
+                            >
+                              <div className="text-sm font-semibold text-white">{item.name}</div>
+                              {item.desc && (
+                                <div className="text-[11px] text-[#DCEBFA]/65 mt-0.5">{item.desc}</div>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Right Utility Controls */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search internships (Cmd+K)"
+              title="Quick Search (⌘K)"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
             >
+              <Search className="w-4 h-4" />
+            </button>
+
+            {/* Notifications Popover */}
+            <div className="relative">
               <button
                 type="button"
-                aria-expanded={isAboutOpen}
-                onClick={() => setIsAboutOpen((prev) => !prev)}
-                className="flex items-center gap-1 hover:text-[#0C203B] transition-colors cursor-pointer"
+                onClick={() => setIsNotifOpen((prev) => !prev)}
+                aria-label="Notifications"
+                aria-expanded={isNotifOpen}
+                className="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
               >
-                About
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    isAboutOpen ? "rotate-180" : ""
-                  }`}
-                />
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#19B889] ring-2 ring-[#09264B]" />
+                )}
               </button>
 
               <AnimatePresence>
-                {isAboutOpen && (
+                {isNotifOpen && (
                   <motion.div
                     initial={{ opacity: 0, y: 8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 pt-3 w-52 origin-top"
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-3 w-80 bg-[#09264B]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-3 shadow-2xl z-50"
                   >
-                    <div className="glass-frost rounded-2xl p-1.5 shadow-2xl overflow-hidden">
-                      {aboutLinks.map((link) => (
+                    <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/10">
+                      <span className="text-xs font-bold uppercase tracking-wider text-white">
+                        Alerts ({unreadCount} unread)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={markAllNotificationsRead}
+                        className="text-[11px] font-semibold text-[#3986D8] hover:text-sky-300 flex items-center gap-1"
+                      >
+                        <Check className="w-3 h-3" /> Mark read
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {notifications.map((n) => (
                         <Link
-                          key={link.href}
-                          href={link.href}
-                          onClick={() => setIsAboutOpen(false)}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#18375D] hover:bg-[#14335A] hover:text-white transition-colors"
+                          key={n.id}
+                          href={n.href}
+                          onClick={() => setIsNotifOpen(false)}
+                          className={`block p-2.5 rounded-xl transition-colors ${
+                            n.read ? "hover:bg-white/8 opacity-75" : "bg-white/10 hover:bg-white/15"
+                          }`}
                         >
-                          {link.name}
+                          <div className="text-xs font-semibold text-white">{n.title}</div>
+                          <div className="text-[11px] text-[#DCEBFA]/70 mt-0.5">{n.subtitle}</div>
                         </Link>
                       ))}
                     </div>
@@ -111,35 +289,116 @@ export default function Navbar() {
                 )}
               </AnimatePresence>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2.5">
+            {/* Saved Opportunities */}
+            <Link
+              href="/saved"
+              aria-label={`Saved opportunities (${savedIds.length})`}
+              title="Saved Opportunities & Tracker"
+              className="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
+            >
+              <Bookmark className="w-4 h-4" />
+              {savedIds.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#3986D8] text-white text-[10px] font-bold flex items-center justify-center border border-[#09264B]">
+                  {savedIds.length}
+                </span>
+              )}
+            </Link>
+
+            {/* User Profile Button */}
             <button
               type="button"
-              onClick={() => setIsSearchOpen(true)}
-              aria-label="Open quick search"
-              className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/65 hover:bg-white/90 border border-white/90 text-[13px] font-medium text-[#345377] shadow-[inset_0_1px_2px_rgba(20,51,90,0.06)] transition-all"
+              onClick={() => setIsProfileModalOpen(true)}
+              aria-label="User profile and alert preferences"
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-[#3986D8] to-[#102D55] border-2 border-white/40 flex items-center justify-center text-white text-xs font-bold hover:scale-105 transition-transform shadow-md"
             >
-              <Search className="w-3.5 h-3.5 text-[#496A90]" />
-              <span className="hidden sm:inline">Search</span>
-              <span className="hidden md:inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#5C7CA1] pl-1">
-                <Command className="w-3 h-3" />K
-              </span>
+              {profile.name ? profile.name.slice(0, 2).toUpperCase() : <User className="w-4 h-4" />}
             </button>
 
+            {/* Mobile Menu Trigger */}
             <button
               type="button"
-              onClick={() => setIsWaitlistOpen(true)}
-              className="frost-pill-btn px-5 py-2.5 rounded-full text-[13px] font-semibold transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="lg:hidden w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white"
             >
-              Waitlist
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
-      </nav>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-[210] lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="absolute inset-0 bg-[#09264B]/65 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 280 }}
+              className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-[#09264B] border-l border-white/15 p-6 flex flex-col text-white overflow-y-auto"
+            >
+              <div className="flex items-center justify-between pb-5 mb-5 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <Snowflake className="w-5 h-5 text-[#DCEBFA]" />
+                  <span className="font-serif font-bold text-lg">Winter 2026</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="p-2 rounded-full hover:bg-white/10"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-1.5 flex-1">
+                {[
+                  { label: "Home", href: "/", Icon: HomeIcon },
+                  { label: "Explore Opportunities", href: "/#explorer", Icon: Compass },
+                  { label: "Institutes Directory", href: "/institutes", Icon: Building2 },
+                  { label: "Companies & PSUs", href: "/companies", Icon: Building2 },
+                  { label: "Prep Resources", href: "/resources", Icon: BookOpen },
+                  { label: `Saved & Tracker (${savedIds.length})`, href: "/saved", Icon: Bookmark },
+                  { label: "About Us", href: "/about", Icon: Info },
+                ].map(({ label, href, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10 text-sm font-semibold text-[#EDF5FF]"
+                  >
+                    <Icon className="w-4 h-4 text-[#3986D8]" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsProfileModalOpen(true);
+                }}
+                className="mt-6 w-full py-3 rounded-2xl bg-[#3986D8] text-white font-semibold text-sm"
+              >
+                Candidate Profile & Alerts
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </>
   );
 }

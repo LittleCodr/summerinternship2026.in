@@ -1,13 +1,16 @@
 import { MetadataRoute } from "next";
-import internshipsData from "@/data/internships.json";
-import { Internship } from "@/hooks/useSearchAndFilter";
+import { ALL_INTERNSHIPS, getInstitutes, getCompanies } from "@/lib/internships";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://summerinternship2026.in";
 
-  // Static routes
+  // Static & hub routes
   const staticRoutes = [
     "",
+    "/institutes",
+    "/companies",
+    "/resources",
+    "/saved",
     "/about",
     "/privacy",
     "/terms",
@@ -26,9 +29,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
+  // Institute & Company directory profiles
+  const instituteRoutes = getInstitutes().map((inst) => ({
+    url: `${baseUrl}/institutes/${inst.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.75,
+  }));
+
+  const companyRoutes = getCompanies().map((comp) => ({
+    url: `${baseUrl}/companies/${comp.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.75,
+  }));
+
   // Dynamic internship routes (deduplicated by ID)
   const uniqueInternships = Array.from(
-    new Map((internshipsData as Internship[]).map((item) => [item.id, item])).values()
+    new Map(ALL_INTERNSHIPS.map((item) => [item.id, item])).values()
   );
 
   const internshipRoutes = uniqueInternships.map((internship) => {
@@ -44,5 +62,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...staticRoutes, ...internshipRoutes];
+  return [...staticRoutes, ...instituteRoutes, ...companyRoutes, ...internshipRoutes];
 }

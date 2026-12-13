@@ -1,63 +1,64 @@
-"use client";
-
-import { motion } from "framer-motion";
+import type { Metadata } from "next";
 import { Scale } from "lucide-react";
 
+export const metadata: Metadata = {
+  title: "Terms & Conditions | Winter Internships 2026",
+  description: "Terms and Conditions for using Winter Internships 2026.",
+  alternates: { canonical: "https://summerinternship2026.in/terms" },
+};
+
 export default function Terms() {
-  const lastUpdated = "April 19, 2026";
-  
+  const lastUpdated = "December 13, 2026";
+
   return (
-    <main className="min-h-screen pt-32 pb-20 px-6">
+    <main className="min-h-screen pt-32 pb-20 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white border border-primary/5 rounded-[48px] p-8 md:p-16 shadow-xl shadow-primary/5">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/5 border border-primary/10 mb-8">
-            <Scale className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold text-primary">Legal</span>
+        <div className="glass-frost rounded-[32px] p-8 md:p-14">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EDF5FF] border border-[#DCEBFA] mb-6">
+            <Scale className="w-4 h-4 text-[#3986D8]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#102D55]">Legal</span>
           </div>
-          
-          <h1 className="text-4xl md:text-5xl font-bold text-primary mb-2">Terms & Conditions</h1>
-          <p className="text-primary/40 mb-12">Last Updated: {lastUpdated}</p>
 
-          <div className="space-y-12 text-primary/70 leading-relaxed">
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#102D55] mb-2">
+            Terms & Conditions
+          </h1>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#7188A5] mb-12">
+            Last Updated: {lastUpdated}
+          </p>
+
+          <div className="space-y-10 text-[#102D55]/85 text-sm sm:text-base leading-relaxed">
             <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">1. Acceptance of Terms</h2>
+              <h2 className="text-xl font-bold text-[#102D55] mb-3">1. Acceptance of Terms</h2>
               <p>
-                By accessing WinterInternships.in, you agree to comply with and be bound by these Terms and Conditions. Our platform is a curated discovery service for internship opportunities.
+                By accessing summerinternship2026.in, you agree to comply with and be bound by these Terms and Conditions.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">2. Use of Service</h2>
+              <h2 className="text-xl font-bold text-[#102D55] mb-3">2. Use of Service</h2>
               <p>
-                The information provided on this platform is for general informational purposes. While we strive for accuracy, the information (including stipends, dates, and eligibility) is subject to change at the discretion of the respective institutions/companies.
+                Listings, stipends, deadlines, and eligibility requirements are compiled for informational discovery and remain subject to change by the respective institutes and employers.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">3. No Guarantee</h2>
+              <h2 className="text-xl font-bold text-[#102D55] mb-3">3. No Placement Guarantee</h2>
               <p>
-                WinterInternships.in does not guarantee placement or selection in any internship program. We facilitate discovery, but the selection process is entirely handled by the external providers. 
+                Winter Internships 2026 facilitates discovery and does not guarantee shortlisting or selection in any internship program.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">4. Intellectual Property</h2>
+              <h2 className="text-xl font-bold text-[#102D55] mb-3">4. Intellectual Property</h2>
               <p>
-                All content, design, and logic on this platform are the intellectual property of WinterInternships.in. Unauthorized scraping or commercial use of our datasets is strictly prohibited.
+                All curated guides, interface design, and platform code belong to Winter Internships 2026. Unauthorized automated scraping is prohibited.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">5. Limitation of Liability</h2>
+              <h2 className="text-xl font-bold text-[#102D55] mb-3">5. Governing Law</h2>
               <p>
-                In no event shall WinterInternships.in be liable for any direct or indirect damages resulting from your use of the platform or reliance on the information provided herein.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-bold text-primary mb-4">6. Governing Law</h2>
-              <p>
-                These terms shall be governed by and construed in accordance with the laws of India.
+                These terms are governed by and construed in accordance with the laws of India.
               </p>
             </section>
           </div>
