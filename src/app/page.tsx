@@ -90,7 +90,7 @@ function HomeContent() {
   };
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-x-clip">
       {/* 1. Aurora Winter Hero */}
       <Hero
         onExploreSearch={handleExploreSearch}
@@ -108,7 +108,7 @@ function HomeContent() {
 
       {/* 4. Live Opportunities Marketplace */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20" id="explorer">
-        <div className="bg-white/60 backdrop-blur-md border border-[#DCEBFA] rounded-[32px] p-5 sm:p-8 shadow-[0_18px_50px_-16px_rgba(9,38,75,0.1)]">
+        <div className="bg-white/60 backdrop-blur-md border border-[#DCEBFA] rounded-3xl sm:rounded-[32px] p-4 sm:p-8 shadow-[0_18px_50px_-16px_rgba(9,38,75,0.1)]">
           {/* Header & Controls */}
           <div className="space-y-5 pb-6 mb-7 border-b border-[#DCEBFA]">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -195,7 +195,7 @@ function HomeContent() {
                         Page {safePage} of {totalPages} ({filteredData.length} total)
                       </span>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           disabled={safePage === 1}

@@ -38,6 +38,7 @@ export default function InternshipDetailContent({
     useUserExperience();
 
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [showDesktopStickyApply, setShowDesktopStickyApply] = useState(false);
   const [countdown, setCountdown] = useState<{
     d: string;
     h: string;
@@ -70,9 +71,11 @@ export default function InternshipDetailContent({
     const handleScroll = () => {
       const totalHeight =
         document.documentElement.scrollHeight - window.innerHeight;
+      setShowDesktopStickyApply(window.scrollY > 420);
       if (totalHeight <= 0) return;
       setScrollProgress((window.scrollY / totalHeight) * 100);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -140,7 +143,7 @@ export default function InternshipDetailContent({
   };
 
   return (
-    <main className="min-h-screen pt-24 pb-32 px-4 sm:px-6 relative">
+    <main className="min-h-screen pt-28 sm:pt-32 pb-32 px-4 sm:px-6 relative">
       {/* Top Aurora Accent */}
       <div
         aria-hidden="true"
@@ -489,24 +492,47 @@ export default function InternshipDetailContent({
         </div>
       </div>
 
-      {/* Mobile Sticky Apply Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-[100] md:hidden p-3.5 bg-white/90 backdrop-blur-xl border-t border-[#DCEBFA]">
-        <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase text-[#7188A5] truncate">
-              {internship.organization}
+      {/* Floating Sticky Capsule Apply Bar */}
+      <div
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[140] w-[94%] max-w-xl transition-all duration-300 ${
+          showDesktopStickyApply
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "lg:translate-y-6 lg:opacity-0 lg:pointer-events-none"
+        }`}
+      >
+        <div className="rounded-full bg-[#09264B]/92 backdrop-blur-2xl border border-white/20 text-white py-2 pl-4 pr-2 shadow-[0_20px_50px_rgba(9,38,75,0.45)] flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#90C4F8] truncate">
+              {internship.organization} · {formattedDeadline}
             </p>
-            <h4 className="text-xs font-bold text-[#102D55] truncate">{internship.title}</h4>
+            <h4 className="text-xs sm:text-sm font-bold text-white truncate">
+              {internship.title}
+            </h4>
           </div>
-          <a
-            href={applyHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleApply}
-            className="frost-pill-btn px-5 py-2.5 rounded-full font-bold text-xs uppercase shrink-0"
-          >
-            Apply Now
-          </a>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => toggleSave(internship.id, internship.title)}
+              aria-label={saved ? "Remove from saved" : "Save internship"}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all ${
+                saved
+                  ? "bg-white text-[#102D55] border-white"
+                  : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${saved ? "fill-[#102D55]" : ""}`} />
+            </button>
+            <a
+              href={applyHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleApply}
+              className="rounded-full bg-white hover:bg-[#EDF5FF] text-[#102D55] px-4 sm:px-5 py-2.5 font-bold text-xs inline-flex items-center gap-1.5 transition-all shrink-0 shadow-sm"
+            >
+              Apply <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </main>

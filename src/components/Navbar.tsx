@@ -45,7 +45,7 @@ export default function Navbar() {
   } = useUserExperience();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -67,6 +67,17 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
@@ -85,18 +96,18 @@ export default function Navbar() {
       label: "Explore",
       items: [
         { name: "All Live Opportunities", href: "/#explorer", desc: "Browse & filter all 540+ listings" },
-        { name: "Company & PSU Directory", href: "/companies", desc: "Explore 300+ employers & PSUs" },
-        { name: "Remote Internships", href: "/#explorer?filter=Remote", desc: "Work-from-anywhere internships" },
-        { name: "Government & Ministry Roles", href: "/#explorer?filter=Govt", desc: "DEA, CERT-In, RBI, DRDO & more" },
+        { name: "Company & PSU Directory", href: "/companies", desc: "Explore 268+ employers & PSUs" },
+        { name: "Remote Internships", href: "/?filter=Remote#explorer", desc: "Work-from-anywhere internships" },
+        { name: "Government & Ministry Roles", href: "/?filter=Government#explorer", desc: "DEA, CERT-In, RBI, DRDO & more" },
       ],
     },
     institutes: {
       label: "Institutes",
       items: [
         { name: "All Institutes Directory", href: "/institutes", desc: "IITs, NITs, IIITs & National Labs" },
-        { name: "IIT Internships", href: "/#explorer?filter=IIT", desc: "Summer & Winter research fellowships" },
-        { name: "NIT Internships", href: "/#explorer?filter=NIT", desc: "Technical & URI programs" },
-        { name: "IIIT & Research Labs", href: "/#explorer?filter=IIIT", desc: "AI, CS & autonomous centers" },
+        { name: "IIT Internships", href: "/?filter=IIT#explorer", desc: "Summer & Winter research fellowships" },
+        { name: "NIT Internships", href: "/?filter=NIT#explorer", desc: "Technical & URI programs" },
+        { name: "IIIT & Research Labs", href: "/?filter=IIIT#explorer", desc: "AI, CS & autonomous centers" },
       ],
     },
     resources: {
@@ -120,41 +131,47 @@ export default function Navbar() {
     },
   };
 
-  const navBgClass =
+  const capsuleStyle =
     scrolled || !isHome
-      ? "bg-[#09264B]/95 backdrop-blur-xl border-b border-white/12 shadow-[0_12px_36px_rgba(9,38,75,0.32)]"
-      : "bg-[#09264B]/45 backdrop-blur-md border-b border-white/10";
+      ? "bg-[#09264B]/92 backdrop-blur-2xl border-white/20 shadow-[0_18px_50px_-10px_rgba(9,38,75,0.52)]"
+      : "bg-[#09264B]/60 backdrop-blur-xl border-white/20 shadow-[0_14px_40px_-10px_rgba(9,38,75,0.35)]";
 
   return (
     <>
-      <header ref={navRef} className={`fixed top-0 inset-x-0 z-[150] transition-all duration-300 ${navBgClass}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
+      {/* Floating Sticky Capsule Navbar */}
+      <header
+        ref={navRef}
+        className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-[150] w-[95%] max-w-6xl"
+      >
+        <div
+          className={`rounded-full border px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300 ${capsuleStyle}`}
+        >
           {/* Left Branding */}
           <Link
             href="/"
-            className="flex items-center gap-3 text-white group shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-white group shrink-0 pl-0.5"
             aria-label="Winter Internships 2026 Home"
           >
-            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center group-hover:bg-white/20 transition-colors">
-              <Snowflake className="w-5 h-5 text-[#DCEBFA] transition-transform duration-500 group-hover:rotate-45" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/12 border border-white/25 flex items-center justify-center group-hover:bg-white/20 transition-colors shrink-0">
+              <Snowflake className="w-4 h-4 sm:w-5 sm:h-5 text-[#DCEBFA] transition-transform duration-500 group-hover:rotate-45" />
             </div>
             <div className="leading-tight">
-              <div className="font-serif font-bold text-base sm:text-lg tracking-tight text-white">
+              <div className="font-serif font-bold text-xs sm:text-base tracking-tight text-white whitespace-nowrap">
                 Winter Internships
               </div>
-              <div className="text-[10px] font-semibold tracking-[0.35em] text-[#DCEBFA]/75 uppercase">
+              <div className="text-[9px] sm:text-[10px] font-semibold tracking-[0.28em] text-[#DCEBFA]/75 uppercase">
                 2026
               </div>
             </div>
           </Link>
 
-          {/* Center Navigation */}
-          <nav className="hidden lg:flex items-center gap-1.5" aria-label="Primary navigation">
+          {/* Center Navigation (Desktop) */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
             <Link
               href="/"
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all ${
                 pathname === "/"
-                  ? "bg-white/15 border border-white/25 text-white shadow-sm"
+                  ? "bg-white/16 border border-white/25 text-white shadow-sm"
                   : "text-[#DCEBFA]/85 hover:text-white hover:bg-white/10"
               }`}
             >
@@ -176,9 +193,9 @@ export default function Navbar() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenDropdown(isOpen ? null : key)}
-                    className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1 px-3 py-2 rounded-full text-xs xl:text-sm font-medium transition-all ${
                       isOpen
-                        ? "bg-white/15 text-white"
+                        ? "bg-white/16 text-white"
                         : "text-[#DCEBFA]/85 hover:text-white hover:bg-white/10"
                     }`}
                   >
@@ -193,13 +210,13 @@ export default function Navbar() {
                   <AnimatePresence>
                     {isOpen && (
                       <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                        initial={{ opacity: 0, y: 10, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.97 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 pt-2.5 w-64 origin-top-left"
+                        className="absolute top-full left-0 pt-3 w-64 origin-top-left"
                       >
-                        <div className="bg-[#09264B]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-1.5 shadow-2xl">
+                        <div className="bg-[#09264B]/96 backdrop-blur-2xl border border-white/15 rounded-2xl p-1.5 shadow-2xl">
                           {menu.items.map((item) => (
                             <Link
                               key={item.href}
@@ -223,15 +240,15 @@ export default function Navbar() {
           </nav>
 
           {/* Right Utility Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search internships (Cmd+K)"
               title="Quick Search (⌘K)"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 flex items-center justify-center text-[#EDF5FF] transition-colors"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
             {/* Notifications Popover */}
@@ -241,22 +258,22 @@ export default function Navbar() {
                 onClick={() => setIsNotifOpen((prev) => !prev)}
                 aria-label="Notifications"
                 aria-expanded={isNotifOpen}
-                className="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
+                className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 flex items-center justify-center text-[#EDF5FF] transition-colors"
               >
-                <Bell className="w-4 h-4" />
+                <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#19B889] ring-2 ring-[#09264B]" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#19B889] ring-2 ring-[#09264B]" />
                 )}
               </button>
 
               <AnimatePresence>
                 {isNotifOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    initial={{ opacity: 0, y: 10, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.96 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-3 w-80 bg-[#09264B]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-3 shadow-2xl z-50"
+                    className="fixed sm:absolute top-16 sm:top-full right-3 sm:right-0 sm:mt-3 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-[#09264B]/96 backdrop-blur-2xl border border-white/15 rounded-2xl p-3 shadow-2xl z-50"
                   >
                     <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/10">
                       <span className="text-xs font-bold uppercase tracking-wider text-white">
@@ -295,11 +312,11 @@ export default function Navbar() {
               href="/saved"
               aria-label={`Saved opportunities (${savedIds.length})`}
               title="Saved Opportunities & Tracker"
-              className="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-[#EDF5FF] transition-colors"
+              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 flex items-center justify-center text-[#EDF5FF] transition-colors"
             >
-              <Bookmark className="w-4 h-4" />
+              <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {savedIds.length > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#3986D8] text-white text-[10px] font-bold flex items-center justify-center border border-[#09264B]">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#3986D8] text-white text-[9px] font-bold flex items-center justify-center border border-[#09264B]">
                   {savedIds.length}
                 </span>
               )}
@@ -310,9 +327,9 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsProfileModalOpen(true)}
               aria-label="User profile and alert preferences"
-              className="w-10 h-10 rounded-full bg-gradient-to-br from-[#3986D8] to-[#102D55] border-2 border-white/40 flex items-center justify-center text-white text-xs font-bold hover:scale-105 transition-transform shadow-md"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#3986D8] to-[#102D55] border-2 border-white/40 flex items-center justify-center text-white text-[11px] font-bold hover:scale-105 transition-transform shadow-md"
             >
-              {profile.name ? profile.name.slice(0, 2).toUpperCase() : <User className="w-4 h-4" />}
+              {profile.name ? profile.name.slice(0, 2).toUpperCase() : <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
 
             {/* Mobile Menu Trigger */}
@@ -320,9 +337,9 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white"
+              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 flex items-center justify-center text-white"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
           </div>
         </div>

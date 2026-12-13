@@ -269,7 +269,7 @@ export function UserExperienceProvider({ children }: { children: React.ReactNode
       {/* Global Toast Stack */}
       <div
         aria-live="polite"
-        className="fixed bottom-5 right-5 z-[250] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"
+        className="fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-[250] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map((toast) => (

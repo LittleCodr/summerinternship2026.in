@@ -44,16 +44,16 @@ export default function StatsStrip() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: idx * 0.05 }}
             whileHover={{ y: -4 }}
-            className="glass-frost rounded-2xl sm:rounded-3xl p-5 sm:p-6 flex items-center gap-4 transition-all"
+            className="glass-frost rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex items-center gap-3 sm:gap-4 transition-all"
           >
-            <div className="w-11 h-11 rounded-2xl bg-[#EDF5FF] border border-[#DCEBFA] flex items-center justify-center text-[#102D55] shrink-0">
-              <card.icon className="w-5 h-5 text-[#3986D8]" strokeWidth={1.9} />
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EDF5FF] border border-[#DCEBFA] flex items-center justify-center text-[#102D55] shrink-0">
+              <card.icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#3986D8]" strokeWidth={1.9} />
             </div>
             <div className="min-w-0">
-              <div className="text-2xl sm:text-3xl font-extrabold text-[#102D55] tracking-tight leading-none mb-1">
+              <div className="text-xl sm:text-3xl font-extrabold text-[#102D55] tracking-tight leading-none mb-1">
                 {card.value}
               </div>
-              <div className="text-xs sm:text-sm font-medium text-[#7188A5] truncate">
+              <div className="text-[11px] sm:text-sm font-medium text-[#7188A5] leading-snug line-clamp-2">
                 {card.label}
               </div>
             </div>

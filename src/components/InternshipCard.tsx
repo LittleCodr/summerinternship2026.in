@@ -129,7 +129,7 @@ export default function InternshipCard({ internship }: InternshipCardProps) {
         </p>
 
         {/* Metadata Grid */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2 py-3 border-y border-[#DCEBFA]/80 text-[11px] font-medium text-[#102D55]/85">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-3 gap-y-2 py-3 border-y border-[#DCEBFA]/80 text-[11px] font-medium text-[#102D55]/85">
           <div className="flex items-center gap-1.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-[#3986D8] shrink-0" />
             <span className="truncate">{internship.location}</span>
@@ -150,13 +150,13 @@ export default function InternshipCard({ internship }: InternshipCardProps) {
       </div>
 
       {/* Bottom: Posted Date + View Details + Apply Now */}
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
         <span className="text-[11px] font-medium text-[#7188A5] flex items-center gap-1 truncate">
           <Briefcase className="w-3 h-3 shrink-0" />
           {internship.datePosted ? `Posted ${internship.datePosted}` : "2026 Cycle"}
         </span>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
           <Link
             href={`/internships/${internship.id}`}
             onClick={handleCardClick}

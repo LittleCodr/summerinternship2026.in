@@ -235,7 +235,7 @@ export default function Hero({
   ];
 
   return (
-    <section ref={heroContainerRef} className="relative overflow-hidden pt-28 sm:pt-32 pb-16 sm:pb-20">
+    <section ref={heroContainerRef} className="relative overflow-hidden pt-28 sm:pt-36 pb-16 sm:pb-20">
       {/* Parallax Aurora Winter Night Background */}
       <motion.div
         aria-hidden="true"
@@ -280,7 +280,7 @@ export default function Hero({
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="font-serif font-bold text-5xl sm:text-6xl md:text-[72px] text-white tracking-tight leading-[1.03] mb-5 drop-shadow-[0_6px_24px_rgba(9,38,75,0.5)]"
+          className="font-serif font-bold text-[40px] sm:text-6xl md:text-[72px] text-white tracking-tight leading-[1.05] mb-4 sm:mb-5 drop-shadow-[0_6px_24px_rgba(9,38,75,0.5)]"
         >
           Land Your <br />
           Dream <span className="italic text-aurora-italic pr-1">Internship</span>
@@ -307,7 +307,7 @@ export default function Hero({
           <div className="glass-hero-panel rounded-[28px] sm:rounded-[32px] p-4 sm:p-6">
             {/* Search Tabs */}
             <div
-              className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4"
+              className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4"
               role="tablist"
               aria-label="Search scope"
             >
@@ -323,13 +323,13 @@ export default function Hero({
                       setActiveTab(id);
                       setIsFocused(true);
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                    className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       isActive
                         ? "bg-white text-[#102D55] shadow-md"
-                        : "text-[#102D55]/80 hover:bg-white/45"
+                        : "text-[#102D55]/85 hover:bg-white/45"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     <span>{id}</span>
                   </button>
                 );
@@ -382,7 +382,7 @@ export default function Hero({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.97 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl border border-[#DCEBFA] p-1.5 shadow-2xl z-50 text-left"
+                      className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-full sm:w-48 bg-white rounded-2xl border border-[#DCEBFA] p-1.5 shadow-2xl z-50 text-left"
                     >
                       {LOCATION_OPTIONS.map((loc) => (
                         <button
