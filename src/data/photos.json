@@ -1966,6 +1966,76 @@
    "lic": "CC BY-SA 3.0",
    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Bilaspur_High_Court_New_27_Feb_2010.jpg"
+  },
+  "mahakaleshwar-temple-ujjain": {
+   "what": "Mahakaleshwar Temple, Ujjain",
+   "by": "Ashverse",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_Temple,_Ujjain.jpg"
+  },
+  "kotagiri-town-nilgiris": {
+   "what": "Kotagiri in the Nilgiris",
+   "by": "Sudarshia",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kotagiri_Town.jpg"
+  },
+  "salar-jung-museum-hyderabad": {
+   "what": "Salar Jung Museum, Hyderabad",
+   "by": "Omer123hussain",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Salar_Jung_Museum,_Hyderabad,_India.jpg"
+  },
+  "indian-institute-of-astrophysics-bengaluru": {
+   "what": "Indian Institute of Astrophysics, Bengaluru",
+   "by": "Neyyappam",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Indian_Institute_of_Astrophysics_Bangalore.jpg"
+  },
+  "chennai-mathematical-institute": {
+   "what": "Chennai Mathematical Institute",
+   "by": "Kprateek88",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:CMI_main_building_from_outside.jpg"
+  },
+  "cmfri-headquarters-kochi": {
+   "what": "CMFRI headquarters, Kochi",
+   "by": "Cmfrimedia",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CMFRI_Headquarters_in_Kochi.jpg"
+  },
+  "bheemunipatnam-from-the-hill": {
+   "what": "Bheemunipatnam from the hill",
+   "by": "Adityamadhav83",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_View_of_Bheemunipatnam_Hilltop_Visakhapatnam.jpg"
+  },
+  "udaipur-city-palace": {
+   "what": "City Palace, Udaipur",
+   "by": "Henrik Bennetsen",
+   "lic": "CC BY-SA 2.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Udaipur_City_Palace.jpg"
+  },
+  "lake-pichola-udaipur": {
+   "what": "Lake Pichola, Udaipur",
+   "by": "Uri Sittan Tripo",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Udaipur_Lake_India.JPG"
+  },
+  "cgcri-kolkata": {
+   "what": "Central Glass and Ceramic Research Institute, Kolkata",
+   "by": "Dr.Mayukhjee",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Central_Glass_and_Ceramic_Research_Institute_outside.jpg"
   }
  },
  "org": {
@@ -2132,7 +2202,12 @@
   "Snow Leopard Conservancy India Trust": "leh-palace-ladakh",
   "Himalayan Ecotourism": "tirthan-valley-himachal-pradesh",
   "Dakshin Foundation": "beach-andaman-islands",
-  "Chhattisgarh State Legal Services Authority": "chhattisgarh-high-court-bilaspur"
+  "Chhattisgarh State Legal Services Authority": "chhattisgarh-high-court-bilaspur",
+  "Salar Jung Museum": "salar-jung-museum-hyderabad",
+  "Indian Institute of Astrophysics (IIA)": "indian-institute-of-astrophysics-bengaluru",
+  "Chennai Mathematical Institute (CMI)": "chennai-mathematical-institute",
+  "ICAR-Central Marine Fisheries Research Institute (ICAR-CMFRI)": "cmfri-headquarters-kochi",
+  "CSIR-Central Glass and Ceramic Research Institute (CSIR-CGCRI)": "cgcri-kolkata"
  },
  "city": {
   "bangalore": [
@@ -2349,6 +2424,20 @@
    "sonamarg-kashmir",
    "solang-valley-himachal-pradesh",
    "panchachuli-peaks-uttarakhand"
+  ],
+  "udaipur": [
+   "udaipur-city-palace",
+   "lake-pichola-udaipur"
+  ],
+  "ujjain": [
+   "mahakaleshwar-temple-ujjain"
+  ],
+  "nilgiris": [
+   "kotagiri-town-nilgiris",
+   "nilgiri-mountain-railway-near-coimbatore"
+  ],
+  "bheemunipatnam": [
+   "bheemunipatnam-from-the-hill"
   ]
  },
  "state": {

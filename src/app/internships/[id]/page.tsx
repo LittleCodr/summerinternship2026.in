@@ -49,6 +49,7 @@ function jobPosting(item: EnrichedInternship, x: Lite) {
   const esc = (t: string) => t.replace(/\*\*/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const description = (item.contentBlocks || []).map((b) =>
     `<h3>${esc(b.title)}</h3>${b.content ? `<p>${esc(b.content)}</p>` : ""}${b.list ? `<ul>${b.list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`).join("");
+  const listOf = (title: string) => item.contentBlocks?.find((b) => b.title === title)?.list?.join(". ");
   const places = item.location.replace(/\(.*?\)/g, "").split(/\s*\/\s*|\s*&\s*/).map((p) => p.trim()).filter((p) => p && !/remote|virtual|hybrid|india$|multiple|various|across/i.test(p.replace(/,\s*india$/i, "")));
   const jobLocation = places.map((p) => {
     const [city, region] = p.split(/,\s*/);
@@ -59,9 +60,13 @@ function jobPosting(item: EnrichedInternship, x: Lite) {
     "@context": "https://schema.org", "@type": "JobPosting",
     title: x.title, description: description || esc(item.shortDescription), datePosted: item.datePosted.slice(0, 10),
     ...(isDated(item.deadline) ? { validThrough: `${item.deadline.slice(0, 10)}T23:59:59+05:30` } : {}),
-    employmentType: "INTERN",
+    employmentType: item.employmentType || "INTERN", directApply: false,
+    ...(listOf("What you will do") ? { responsibilities: listOf("What you will do") } : {}),
+    ...(listOf("Who can apply") ? { qualifications: listOf("Who can apply") } : {}),
+    ...(item.checkedAt && item.tags?.length ? { skills: item.tags.join(", ") } : {}),
     identifier: { "@type": "PropertyValue", name: x.org, value: item.id },
-    hiringOrganization: { "@type": "Organization", name: x.org },
+    url: `${SITE_URL}/internships/${item.id}`,
+    hiringOrganization: { "@type": "Organization", name: x.org, ...(item.orgSite ? { sameAs: item.orgSite } : {}) },
     ...(jobLocation.length ? { jobLocation } : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "IN" } } }),
     ...(x.mode === "Remote" ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } } : {}),
     ...(nums.length ? { baseSalary: { "@type": "MonetaryAmount", currency: "INR", value: { "@type": "QuantitativeValue", ...(nums.length > 1 ? { minValue: Math.min(...nums), maxValue: Math.max(...nums) } : { value: nums[0] }), unitText: "MONTH" } } } : {}),
@@ -103,7 +108,7 @@ export default async function InternshipPage({ params }: Props) {
   const href = applyUrl(x);
   const same = LISTINGS.filter((y) => y.orgHref === x.orgHref && y.id !== id && !lead).sort(byDeadline);
   const related = getRelatedInternships(item, 24).map(toLite).filter((y) => y.orgHref !== x.orgHref && !y.flags.includes("l")).slice(0, 6);
-  const hubs = lead ? [] : HUBS.filter((h) => h.test(x)).slice(0, 5);
+  const hubs = lead ? [] : [...HUBS.filter((h) => h.group === "topic" && h.slug !== "checked-internships" && h.test(x)).slice(0, 2), ...HUBS.filter((h) => h.group !== "topic" && h.test(x)).slice(0, 5)];
   const dir = x.orgHref.startsWith("/institutes") ? { name: "Institutes", href: "/institutes" } : { name: "Companies", href: "/companies" };
   const notes = lead ? [] : context(x);
   const crumbs = [{ name: "Home", href: "/" }, ...(lead ? [] : [dir, { name: x.org, href: x.orgHref }])];
@@ -147,7 +152,7 @@ export default async function InternshipPage({ params }: Props) {
               <section>
                 <h2>Before you apply</h2>
                 {item.checkedAt ? <p>
-                  We read these details on {x.org}&apos;s own website on {formatDate(item.checkedAt, true)}. The Apply button opens this listing on InternshipsHub, which links to the official page. {item.fee ? "This one charges a fee. Pay it only through the official website, and only once you have checked the amount there." : "Dates and terms can change, so read the official page before you send anything."}
+                  We read these details on {x.org}&apos;s own website or job page on {formatDate(item.checkedAt, true)}. The Apply button opens this listing on InternshipsHub, which links to the official page. {item.fee ? "This one charges a fee. Pay it only through the official website, and only once you have checked the amount there." : "Dates and terms can change, so read the official page before you send anything."}
                 </p> : <p>The Apply button opens this listing on InternshipsHub, where the steps to reach {x.org} are. Check the dates and stipend against {x.org}&apos;s own site, because they can change after a listing goes up. No genuine internship asks you to pay to join.</p>}
               </section>
             )}
@@ -158,6 +163,7 @@ export default async function InternshipPage({ params }: Props) {
           <p className={`${s.pay} nums`}>{x.stipend}</p>
           <dl className="nums">
             <div><dt>Apply by</dt><dd>{formatDate(x.deadline, true)} {isDated(x.deadline) && <Closes deadline={x.deadline} className={s.closes} />}</dd></div>
+            {item.employmentType && <div><dt>Type</dt><dd>Full-time trainee post</dd></div>}
             <div><dt>Length</dt><dd>{x.dur}</dd></div>
             <div><dt>Work mode</dt><dd>{x.mode}</dd></div>
             <div><dt>Open to</dt><dd>{x.elig === "All / Open" ? "All students" : `${x.elig}s`}</dd></div>

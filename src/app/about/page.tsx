@@ -20,7 +20,7 @@ export default function About() {
         <div className="prose" style={{ fontSize: "1.12rem" }}>
           <p>Internships in India are scattered across department pages, ministry notices and careers sites. This site puts them in one place, so you can compare them by city, field, stipend and deadline.</p>
           <h2>Where listings come from</h2>
-          <p>Each listing links to its page on InternshipsHub, where you&apos;ll find the application steps. Dates and stipends can change after a listing goes up, so check them with the institute or company before you apply.</p>
+          <p>Each listing links to its page on InternshipsHub, where you&apos;ll find the application steps. For some, we also open the organisation&apos;s own website or job page and read the terms there. Those carry a <Link className="link" href="/checked-internships">checked date</Link>. Dates and stipends can change after a listing goes up, so check them with the institute or company before you apply.</p>
           <h2>What we don&apos;t do</h2>
           <p>We don&apos;t take applications, charge students or promise anyone a place. If someone asks you to pay for an internship you found here, don&apos;t. <Link className="link" href="/contact">Tell us instead</Link>.</p>
           <h2>Who runs it</h2>

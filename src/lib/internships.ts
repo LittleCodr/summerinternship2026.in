@@ -33,6 +33,10 @@ export type RawInternship = {
   monthlyPay?: number;
   /** Day the details were read on the organisation's own website */
   checkedAt?: string;
+  /** Set for trainee and apprentice posts. Everything else is an internship. */
+  employmentType?: "FULL_TIME";
+  /** The organisation's own website */
+  orgSite?: string;
   /** The organisation charges for the placement or for applying */
   fee?: boolean;
 };

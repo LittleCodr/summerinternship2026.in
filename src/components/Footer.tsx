@@ -8,7 +8,7 @@ const line = ridge({ seed: 47, base: 880, amp: 46, freq: 2, rough: 0.35, step: 2
 const edge = area(line, 960) + trees(line, 47, 21, 46, 128);
 
 const label = (h: (typeof HUBS)[number]) =>
-  h.group === "city" ? cityName(h.slug.replace("internships-in-", "")) : h.h1.replace(/ internships$/i, "");
+  h.group === "city" ? cityName(h.slug.replace("internships-in-", "")) : h.slug === "checked-internships" ? "Checked at the source" : h.h1.replace(/ internships$/i, "");
 
 export default function Footer() {
   const col = (group: string, title: string, items = HUBS.filter((h) => h.group === group)) => (
@@ -25,11 +25,12 @@ export default function Footer() {
         <div className={s.cols}>
           {col("type", "By type")}
           {col("field", "By field")}
+          {col("topic", "By role")}
           {col("city", "By city")}
           <nav aria-label="Site">
             <h2>Site</h2>
             <ul>
-              {[["/#listings", "All internships"], ["/internships-by-state", "By state"], ["/institutes", "Institutes"], ["/companies", "Companies"], ["/resources", "Guides"], ["/saved", "Saved"], ["/about", "About"], ["/contact", "Contact"]].map(([href, t]) => (
+              {[["/#listings", "All internships"], ["/internships-by-state", "By state"], ["/institutes", "Institutes"], ["/companies", "Companies"], ["/resources", "Guides"], ["/saved", "Saved"], ["/feed.xml", "New listings feed"], ["/about", "About"], ["/contact", "Contact"]].map(([href, t]) => (
                 <li key={href}><Link href={href} prefetch={false}>{t}</Link></li>
               ))}
             </ul>

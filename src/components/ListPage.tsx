@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { closesInline, DOMAINS, formatDate, isDated, type Lite } from "@/lib/listing";
 import { median, rupees, tally } from "@/lib/hubs";
+import type { Answer } from "@/lib/answers";
 import { photo } from "@/lib/photos";
 import { jsonLd, SITE_URL } from "@/lib/site";
 import { cardStyles, Row } from "./Card";
@@ -27,9 +28,9 @@ export function summarise(items: Lite[], subject: string): string {
   return out.join(" ");
 }
 
-export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note, noteTitle = "Good to know", related, relatedTitle = "Keep looking", showOrgs = true, children }: {
+export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note, noteTitle = "Good to know", related, relatedTitle = "Keep looking", showOrgs = true, faq = [], updated, children }: {
   path: string; h1: string; lead: string; items: Lite[]; hue: number; img: string; crumbs: Crumb[]; note?: ReactNode; noteTitle?: string;
-  related: Crumb[]; relatedTitle?: string; showOrgs?: boolean; children?: ReactNode;
+  related: Crumb[]; relatedTitle?: string; showOrgs?: boolean; faq?: Answer[]; updated?: string; children?: ReactNode;
 }) {
   const orgs = tally(items, (x) => x.orgHref).slice(0, 8).map(([href, n]) => ({ href, n, name: items.find((x) => x.orgHref === href)!.org }));
   const fields = tally(items, (x) => x.domain).slice(0, 6);
@@ -40,8 +41,9 @@ export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "BreadcrumbList", itemListElement: [...crumbs, { name: h1, href: path }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.href}` })) },
-          { "@type": "CollectionPage", name: h1, url: `${SITE_URL}${path}`, isPartOf: { "@id": `${SITE_URL}/#site` },
-            mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.slice(0, 50).map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/internships/${x.id}` })) } },
+          { "@type": "CollectionPage", name: h1, description: lead, url: `${SITE_URL}${path}`, inLanguage: "en-IN", ...(updated ? { dateModified: updated } : {}), isPartOf: { "@id": `${SITE_URL}/#site` },
+            mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.slice(0, 50).map((x, i) => ({ "@type": "ListItem", position: i + 1, name: `${x.title}, ${x.org}`, url: `${SITE_URL}/internships/${x.id}` })) } },
+          ...(faq.length ? [{ "@type": "FAQPage", "@id": `${SITE_URL}${path}#questions`, mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
         ],
       })} />
       <header className={s.head}>
@@ -60,6 +62,12 @@ export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note
             <section className={s.rest}>
               <h2 className="sub">{rest.length} more</h2>
               <ul>{rest.map((x) => <li key={x.id}><Link href={`/internships/${x.id}`} prefetch={false}>{x.title}</Link><span className="nums">{x.org}, {closesInline(x.deadline)}</span></li>)}</ul>
+            </section>
+          )}
+          {faq.length > 0 && (
+            <section className={s.faq} id="questions" aria-labelledby="faq">
+              <h2 id="faq" className="sub">Common questions</h2>
+              {faq.map((f) => <div key={f.q}><h3>{f.q}</h3><p className="nums">{f.a}</p></div>)}
             </section>
           )}
         </div>

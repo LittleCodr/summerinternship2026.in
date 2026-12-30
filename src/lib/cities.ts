@@ -13,7 +13,7 @@ export const CITIES: City[] = [
   { key: "mumbai", name: "Mumbai", lat: 19.08, lng: 72.88, match: /mumbai|thane|vasai/i },
   { key: "hyderabad", name: "Hyderabad", lat: 17.39, lng: 78.49, match: /hyderabad|secunderabad|sangareddy|patancheru/i },
   { key: "chennai", name: "Chennai", lat: 13.08, lng: 80.27, match: /chennai|kalpakkam/i },
-  { key: "pune", name: "Pune", lat: 18.52, lng: 73.86, match: /pune/i },
+  { key: "pune", name: "Pune", lat: 18.52, lng: 73.86, match: /pune|pabal/i },
   { key: "jaipur", name: "Jaipur", lat: 26.91, lng: 75.79, match: /jaipur|alwar/i },
   { key: "lucknow", name: "Lucknow", lat: 26.85, lng: 80.95, match: /lucknow/i },
   { key: "kolkata", name: "Kolkata", lat: 22.57, lng: 88.36, match: /kolkata/i },
@@ -37,7 +37,7 @@ export const CITIES: City[] = [
   { key: "mangaluru", name: "Mangaluru", lat: 12.91, lng: 74.86, match: /surathkal|mangaluru|calicut/i },
   { key: "goa", name: "Goa", lat: 15.49, lng: 73.83, match: /goa\b|panaji|vasco/i },
   { key: "visakhapatnam", name: "Visakhapatnam", lat: 17.69, lng: 83.22, match: /visakhapatnam|tadepalligudem/i },
-  { key: "tirupati", name: "Tirupati", lat: 13.63, lng: 79.42, match: /tirupati|kurnool/i },
+  { key: "tirupati", name: "Tirupati", lat: 13.63, lng: 79.42, match: /tirupati|kurnool|sriharikota/i },
   { key: "warangal", name: "Warangal", lat: 17.97, lng: 79.59, match: /warangal|karimnagar/i },
   { key: "varanasi", name: "Varanasi", lat: 25.32, lng: 82.97, match: /varanasi/i },
   { key: "prayagraj", name: "Prayagraj", lat: 25.44, lng: 81.85, match: /prayagraj|allahabad/i },
@@ -56,6 +56,10 @@ export const CITIES: City[] = [
   { key: "pilani", name: "Pilani", lat: 28.36, lng: 75.6, match: /pilani|ganganagar/i },
   { key: "dharwad", name: "Dharwad", lat: 15.46, lng: 75.01, match: /dharwad/i },
   { key: "kota", name: "Kota", lat: 25.21, lng: 75.86, match: /kota\b/i },
+  { key: "udaipur", name: "Udaipur", lat: 24.58, lng: 73.71, match: /udaipur/i },
+  { key: "ujjain", name: "Ujjain", lat: 23.18, lng: 75.78, match: /ujjain/i },
+  { key: "nilgiris", name: "The Nilgiris", lat: 11.42, lng: 76.86, match: /kotagiri|nilgiris/i },
+  { key: "bheemunipatnam", name: "Bheemunipatnam", lat: 17.89, lng: 83.45, match: /bheemunipatnam/i },
   { key: "jabalpur", name: "Jabalpur", lat: 23.18, lng: 79.99, match: /jabalpur/i },
 ];
 

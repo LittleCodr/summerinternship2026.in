@@ -30,7 +30,7 @@ export function pageMeta({
   return {
     title,
     description,
-    alternates: { canonical: `${SITE_URL}${path === "/" ? "" : path}` },
+    alternates: { canonical: `${SITE_URL}${path === "/" ? "" : path}`, types: { "application/rss+xml": `${SITE_URL}/feed.xml` } },
     openGraph: {
       title,
       description,

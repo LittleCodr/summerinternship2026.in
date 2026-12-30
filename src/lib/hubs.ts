@@ -7,7 +7,7 @@ import { STATES } from "./states.mjs";
 
 export type Hub = {
   slug: string;
-  group: "type" | "field" | "city" | "state";
+  group: "type" | "field" | "topic" | "city" | "state";
   /** Used mid-sentence and in links: "IIT internships" */
   name: string;
   h1: string;
@@ -75,6 +75,44 @@ const FIELD_HUBS: Hub[] = DOMAINS.map((d) => {
   return { slug: d.slug, group: "field", name: h1.charAt(0).toLowerCase() === "a" ? h1 : h1.charAt(0).toLowerCase() + h1.slice(1), h1, title, note, test: (x) => x.domain === d.key };
 });
 
+/** Narrower than a field, for searches that name the job. Matched on the title, so a page never fills up with loose matches. */
+const topic = (slug: string, name: string, title: string, rx: RegExp, note: string): Hub => ({
+  slug, group: "topic", name, h1: name.charAt(0).toUpperCase() + name.slice(1), title, note, test: (x) => rx.test(x.title),
+});
+const TOPIC_HUBS: Hub[] = [
+  { ...topic("summer-internships", "summer internships", "Summer Internships 2027 in India: Dates, Stipends & Labs", /summer/i,
+    "Summer places at research institutes are mostly decided between January and March, months before the work starts. Make a short list in December, ask your referees early, and note which programmes want a letter from your college."), test: (x) => /summer/i.test(`${x.title} ${x.dur}`) },
+  topic("hr-internships", "HR internships", "HR Internships 2026–27: Recruiting & People Operations", /human resource|\bHR\b|talent acquisition|recruit|people (operations|partner)|total rewards/i,
+    "Most HR internships are recruiting internships. Ask how much of the week is spent calling candidates, and whether you will see anything else, such as payroll, policy or training. Some teams that hire for the United States work at night."),
+  topic("marketing-internships", "marketing internships", "Marketing Internships 2026–27: SEO, Social & Growth", /marketing|\bSEO\b|social media|\bgrowth\b/i,
+    "Marketing teams like proof more than interest. Run one small thing first, such as a page, a newsletter or a club's Instagram, and bring the numbers, including the ones that didn't work."),
+  topic("cyber-security-internships", "cyber security internships", "Cyber Security Internships 2026–27: SOC, Pen Testing", /cyber|security (analyst|research|consult|engineer|intern)|threat|infosec|ethical hack/i,
+    "Write-ups of capture-the-flag challenges or a responsibly reported bug count for a lot here. Only test systems you have permission to test. Security desk roles often run in shifts, so ask about nights before you accept."),
+  topic("finance-internships", "finance internships", "Finance Internships 2026–27: Accounts, Banking & Trading", /financ|account(s|ing|ant)|audit|bank|investment|equity|trading|treasury|CA industrial/i,
+    "Finance covers very different jobs: closing books, checking invoices, valuing companies or watching trades. Read the task list before the title. Excel with lookups and pivot tables is the one skill nearly all of them share."),
+  topic("mechanical-engineering-internships", "mechanical engineering internships", "Mechanical Engineering Internships 2026–27: Plants & CAD", /mechanical|\bCAD\b|thermal|automotive|automobile|manufactur|powertrain|vehicle|crane|heavy engineering/i,
+    "You will usually be on a shop floor or a site. Ask about shift times, safety shoes and transport, and bring one drawing or model you made yourself and can explain."),
+  topic("electronics-vlsi-internships", "electronics and VLSI internships", "Electronics & VLSI Internships 2026–27: Chips, Embedded", /VLSI|embedded|electronic|electrical|firmware|semiconductor|\bchip|circuit|avionics|power (electronics|systems)|\bIoT\b|signal/i,
+    "Say which tools you have really used, whether that is Verilog, KiCad, an oscilloscope or a microcontroller board. A working board with a short video beats a list of courses."),
+  topic("biotech-internships", "biotech and life science internships", "Biotech Internships 2026–27: Biology, Pharma & Genomics", /bio|life science|genom|pharma|microb|vaccin|clinical|drug|tubercul|cell science/i,
+    "Labs plan around long experiments, so a stay of two months or more is far easier to place than four weeks. Name the techniques you have done with your own hands, such as PCR or cell culture, and say how often."),
+  topic("ui-ux-design-internships", "UI, UX and design internships", "UI/UX & Design Internships 2026–27: Product, Graphic, 3D", /UI ?\/ ?UX|\bUX\b|product design|graphic|design(er)? intern|animation|3D|video edit|creative/i,
+    "Three pieces of work, each with the problem, your part and what changed, are enough. If you are asked for a free test task, keep it short and ask how it will be used."),
+  topic("content-writing-internships", "content and writing internships", "Content Writing Internships 2026–27: Technical & Media", /content|writ|editor|journal|copy|communications/i,
+    "Send writing that is close to what they publish. For technical writing that means a short guide to something you built. For media it means a piece with a reported fact in it, not only an opinion."),
+  topic("product-management-internships", "product management internships", "Product Management Internships 2026–27: PM & Analyst", /product (manage|analyst|intern|specialist|operations|strategy)|associate product/i,
+    "Pick a product you use, find one thing that goes wrong, and write a page on what you would change and how you would know it worked. That page is the best answer to most first-round questions."),
+  topic("web-development-internships", "web development internships", "Web Development Internships 2026–27: React, Full Stack", /front.?end|back.?end|full.?stack|web (dev|app)|react|\bnode\b/i,
+    "Put one site you built online and make sure it loads on a cheap phone. Expect to be asked why you chose the tools you did and what broke along the way."),
+  { slug: "apprenticeships-and-trainee-jobs", group: "topic", name: "apprenticeships and trainee jobs", h1: "Apprenticeships and trainee jobs",
+    title: "Apprenticeships & Trainee Jobs 2026–27 for Freshers in India", test: (x) => /apprentic|trainee/i.test(x.title),
+    note: "These are usually full-time posts for people who have finished a diploma or degree, not something to fit around classes. Ask for the length, the pay and what happens at the end in writing before you join." },
+  { slug: "checked-internships", group: "topic", name: "checked internships", h1: "Internships checked on the official page",
+    title: "Verified Internships in India 2026–27, Checked at the Source", test: (x) => Boolean(x.ok),
+    note: "For these we opened the organisation's own website or job page and read the terms there. Each listing shows the day we did it. Terms can still change afterwards, so read the official page once more before you apply." },
+];
+const MIN_TOPIC = 8;
+
 const MIN_CITY = 8;
 const CITY_HUBS: Hub[] = CITIES.filter((c) => LISTINGS.filter((x) => x.city === c.key).length >= MIN_CITY).map((c) => {
   const alias = c.key === "bangalore" ? "Bangalore" : c.name;
@@ -103,7 +141,7 @@ const STATE_HUBS: Hub[] = STATES.filter((s) => !CITY_HUBS.some((h) => h.slug ===
 });
 export const STATE_HUB_SLUG = new Map(STATES.map((s) => [s.code, STATE_HUBS.find((h) => h.code === s.code)?.slug ?? CITY_HUBS.find((h) => h.slug === CITY_PAGE[s.code])?.slug]));
 
-export const HUBS: Hub[] = [...TYPE_HUBS, ...FIELD_HUBS, ...CITY_HUBS, ...STATE_HUBS].filter((h) => LISTINGS.some(h.test));
+export const HUBS: Hub[] = [...TYPE_HUBS, ...FIELD_HUBS, ...TOPIC_HUBS.filter((h) => LISTINGS.filter(h.test).length >= MIN_TOPIC), ...CITY_HUBS, ...STATE_HUBS].filter((h) => LISTINGS.some(h.test));
 export const hubListings = (h: Hub) => LISTINGS.filter(h.test).sort(byDeadline);
 export const hubCount = (h: Hub) => LISTINGS.filter(h.test).length;
 

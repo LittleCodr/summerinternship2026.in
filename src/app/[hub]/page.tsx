@@ -3,6 +3,8 @@ import { Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ListPage, { join, summarise } from "@/components/ListPage";
+import { answers } from "@/lib/answers";
+import { DATA_UPDATED } from "@/lib/catalog";
 import { cityName } from "@/lib/cities";
 import { HUBS, hubListings, tally, type Hub } from "@/lib/hubs";
 import { DOMAINS, domainHue } from "@/lib/listing";
@@ -53,8 +55,8 @@ export default async function HubPage({ params }: Props) {
   const note = h.note || `${checked}The most common field here is ${DOMAINS.find((d) => d.key === top)?.short || top}. ${join(topOrgs)} have the most openings${remote ? `, and ${remote} ${remote === 1 ? "role is" : "roles are"} hybrid, so you may not need to be there every day` : ""}. ${h.code ? "Towns in the same state can be hours apart, so check which one the work is in before you plan the move." : "Ask about the reporting address before you book a room, since many offices are far from the centre."}`;
   return (
     <ListPage
-      path={`/${h.slug}`} h1={h.h1} lead={lead} items={items} img={(h.code && (photoForState(h.code) ?? items[0].img)) || photoForHub(h.slug)} hue={domainHue(field?.key || top)}
-      crumbs={[{ name: "Home", href: "/" }]} note={note} noteTitle={h.group === "city" || h.group === "state" ? `Working in ${h.h1.replace("Internships in ", "")}` : "Before you apply"} related={related}
+      path={`/${h.slug}`} h1={h.h1} lead={lead} items={items} img={(h.code && (photoForState(h.code) ?? items[0].img)) || (h.group === "topic" && (items.find((x) => x.ok && x.city) ?? items[0]).img) || photoForHub(h.slug)} hue={domainHue(field?.key || top)}
+      crumbs={[{ name: "Home", href: "/" }]} note={note} faq={answers(h, items)} updated={DATA_UPDATED.slice(0, 10)} noteTitle={h.group === "city" || h.group === "state" ? `Working in ${h.h1.replace("Internships in ", "")}` : "Before you apply"} related={related}
     >
       {h.code && <p className={s.onMap}><Link href={`/internships-by-state#${h.slug.replace("internships-in-", "")}`} className="btn btn-line"><MapIcon className="icon" />See {h.h1.replace("Internships in ", "")} on the map</Link></p>}
     </ListPage>
