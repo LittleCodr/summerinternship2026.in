@@ -56,12 +56,12 @@ export function ZoomGrid({ children }: { children: ReactNode }) {
       className={cardStyles.grid}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
-        const flake = (e.target as Element).closest("[data-card]")?.querySelector<SVGElement>("svg");
-        if (!flake) return;
-        const card = flake.closest("[data-card]")!;
+        const card = (e.target as Element).closest("[data-card]");
+        const photo = card?.querySelector<HTMLElement>("[data-photo]");
+        if (!card || !photo) return;
         const r = card.getBoundingClientRect();
-        flake.style.setProperty("--ox", `${((e.clientX - r.left) / r.width) * 100}%`);
-        flake.style.setProperty("--oy", `${Math.min(100, ((e.clientY - r.top) / 176) * 100)}%`);
+        photo.style.setProperty("--ox", `${((e.clientX - r.left) / r.width) * 100}%`);
+        photo.style.setProperty("--oy", `${Math.min(100, ((e.clientY - r.top) / 176) * 100)}%`);
       }}
     >
       {children}

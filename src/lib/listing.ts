@@ -9,6 +9,8 @@ export type Lite = {
   title: string;
   org: string;
   orgHref: string;
+  /** File name in /public/photos */
+  img: string;
   loc: string;
   city: string;
   cat: string;
@@ -24,6 +26,10 @@ export type Lite = {
   posted: string;
   /** i IIT, n NIT, t IIIT, g government, r research, c company, w winter, l search lead, p paid, u unpaid */
   flags: string;
+  /** Places on the map, by key, separated by spaces */
+  at?: string;
+  /** Day the details were read on the organisation's own website */
+  ok?: string;
   /** Only present when it differs from the default InternshipsHub address */
   apply?: string;
 };
@@ -66,8 +72,12 @@ export function daysLeft(deadline: string, now: number): number | null {
   return Math.floor((end - now) / 86400000);
 }
 
+/** Undated deadlines that already say something useful, such as "All year" or "Opens 16 February 2027" */
+const SAYS_WHEN = /^(opens|monthly|all year|dates|ask|several)\b/i;
+/** The same, for the middle of a sentence: "closes 15 January 2027", "all year" */
+export const closesInline = (deadline: string) => closesLabel(deadline, null).replace(/^./, (c) => c.toLowerCase());
 export function closesLabel(deadline: string, now: number | null): string {
-  if (!isDated(deadline)) return "Open until filled";
+  if (!isDated(deadline)) return SAYS_WHEN.test(deadline) ? deadline : "Open until filled";
   const d = now === null ? null : daysLeft(deadline, now);
   if (d === null || d > 30) return `Closes ${formatDate(deadline)}`;
   if (d < 0) return `Closed ${formatDate(deadline)}`;

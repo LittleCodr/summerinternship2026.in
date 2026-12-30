@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 const theme = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const hubs = HUBS.filter((h) => h.group !== "city").map((h) => ({
+  const hubs = HUBS.filter((h) => h.group !== "city" && h.group !== "state").map((h) => ({
     slug: h.slug, group: h.group, count: hubCount(h),
     name: h.h1.replace(/ internships$/i, "").replace("AI and machine learning", "AI and ML").replace("Data science and analytics", "Data science").replace("Finance, product and operations", "Business").replace("Design, marketing and media", "Design and media").replace("Government and PSU", "Government"),
   }));

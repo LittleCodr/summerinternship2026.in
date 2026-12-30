@@ -3,17 +3,17 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PreviewArea } from "../ui/controls";
-import Crystal from "../ui/Crystal";
+import Photo from "../ui/Photo";
 import s from "./Directory.module.css";
 
-export type Org = { href: string; name: string; n: number; hue: number; seed: string; role: string; pay: string; loc: string };
+export type Org = { href: string; name: string; n: number; hue: number; img: string; role: string; pay: string; loc: string };
 export type Group = { title: string; text: string; href: string; cta: string; orgs: Org[] };
 
 /** Link preview: a peek at the organisation before you click. */
 export function OrgPeek({ o }: { o: Org }) {
   return (
     <>
-      <div className={s.peek} style={{ "--h": o.hue } as CSSProperties}><Crystal seed={o.seed} width={3.4} /></div>
+      <div className={s.peek} style={{ "--h": o.hue } as CSSProperties}><Photo id={o.img} /></div>
       <div className={s.about}><b>{o.role}</b><span>{o.pay}</span><span>{o.loc}</span></div>
     </>
   );

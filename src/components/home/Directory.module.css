@@ -12,9 +12,10 @@
   .head p { display: none; }
   .head :global(.btn) { display: none; }
 }
-.peek { position: relative; height: 128px; border-radius: 18px; overflow: hidden; background: oklch(0.905 0.055 var(--h)); color: oklch(0.36 0.09 var(--h)); }
-:root[data-theme="dark"] .peek { background: oklch(0.36 0.07 var(--h)); color: oklch(0.9 0.07 var(--h)); }
-.peek svg { position: absolute; width: 210px; right: -36px; top: -30px; }
+/* Shown in full colour: you asked to see it by pointing at it */
+.peek { position: relative; height: 150px; border-radius: 18px; overflow: hidden; isolation: isolate; --plate: oklch(0.905 0.055 var(--h)); background: var(--plate); }
+:root[data-theme="dark"] .peek { --plate: oklch(0.36 0.07 var(--h)); }
+.peek > [data-photo] { --clear: 400px; }
 .about { padding: 12px 10px 6px; line-height: 1.35; }
 .about b { display: block; font-weight: 620; }
 .about span { display: block; color: var(--muted); font-size: 0.95rem; }

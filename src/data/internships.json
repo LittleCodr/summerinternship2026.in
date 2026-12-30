@@ -1418,29 +1418,58 @@
   },
   {
     "id": "nit-arunachal-winter-2026",
-    "title": "Research Internship Program",
+    "title": "Student Internship",
     "organization": "NIT Arunachal Pradesh",
     "category": "NIT",
-    "location": "Jup-Papum Pare",
-    "duration": "2 months",
-    "stipend": "Stipend + Travel",
-    "deadline": "2027-01-15",
+    "location": "Jote, Arunachal Pradesh",
+    "places": [
+      "Jote"
+    ],
+    "duration": "1 to 3 months",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
     "workMode": "Onsite",
     "hubSlug": "nit-arunachal-pradesh-internship",
+    "field": "Research & Science",
     "tags": [
       "NIT",
-      "High Altitude",
-      "Research"
-    ],
-    "contentBlocks": [
-      {
-        "title": "Unexplored Frontiers: NIT Arunachal",
-        "content": "NIT Arunachal Pradesh offers a rare research experience for the 2026 winter. Interns tackle problems related to 'High-Altitude Power Electronics' and 'Biological Diversity Informatics'."
-      }
+      "Research",
+      "Engineering"
     ],
     "applyUrl": "https://internshipshub.in/internships/nit-arunachal-pradesh-internship",
-    "datePosted": "2026-10-04",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "NIT Arunachal Pradesh takes students from other colleges for one month, which can be extended to three. Each intern has a guide from the faculty.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "NIT Arunachal Pradesh takes students from other colleges for one month, which can be extended to three. Each intern has a guide from the faculty."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work full time on a topic agreed with your guide",
+          "Present a paper or report at the end"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Indian students, and students admitted through DASA, on the courses listed in the guidelines"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "A room, if there is one free, costs ₹2,000 a month.",
+          "Applications without a recommendation from your college are not considered."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form in the guidelines and attach a photo ID, a recommendation from your college and a 1,000-word proposal on your topic. Apply a month ahead."
+      }
+    ]
   },
   {
     "id": "nit-jalandhar-winter-2026",
@@ -2347,29 +2376,58 @@
   },
   {
     "id": "nit-arunachal-summer-2026",
-    "title": "Research Internship Program",
+    "title": "Student Internship",
     "organization": "NIT Arunachal Pradesh",
     "category": "NIT",
-    "location": "Jup-Papum Pare",
-    "duration": "2 months",
-    "stipend": "Stipend + Travel",
-    "deadline": "2027-01-15",
+    "location": "Jote, Arunachal Pradesh",
+    "places": [
+      "Jote"
+    ],
+    "duration": "1 to 3 months",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
     "workMode": "Onsite",
     "hubSlug": "nit-arunachal-pradesh-internship",
+    "field": "Research & Science",
     "tags": [
       "NIT",
-      "High Altitude",
-      "Research"
-    ],
-    "contentBlocks": [
-      {
-        "title": "Unexplored Frontiers: NIT Arunachal",
-        "content": "NIT Arunachal Pradesh offers a rare research experience for the 2026 summer. Interns tackle problems related to 'High-Altitude Power Electronics' and 'Biological Diversity Informatics'."
-      }
+      "Research",
+      "Engineering"
     ],
     "applyUrl": "https://internshipshub.in/internships/nit-arunachal-pradesh-internship",
-    "datePosted": "2026-01-18",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "NIT Arunachal Pradesh takes students from other colleges for one month, which can be extended to three. Each intern has a guide from the faculty.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "NIT Arunachal Pradesh takes students from other colleges for one month, which can be extended to three. Each intern has a guide from the faculty."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work full time on a topic agreed with your guide",
+          "Present a paper or report at the end"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Indian students, and students admitted through DASA, on the courses listed in the guidelines"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "A room, if there is one free, costs ₹2,000 a month.",
+          "Applications without a recommendation from your college are not considered."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form in the guidelines and attach a photo ID, a recommendation from your college and a 1,000-word proposal on your topic. Apply a month ahead."
+      }
+    ]
   },
   {
     "id": "nit-jalandhar-summer-2026",
@@ -26163,54 +26221,61 @@
   },
   {
     "id": "bis-industrial-standardization-quality-engineering-internship-2026",
-    "title": "BIS – Industrial Standardization & Quality Conformity Engineering Internship 2026",
+    "title": "Student Internship, Standards and Laboratories",
     "organization": "Bureau of Indian Standards (BIS)",
-    "category": "Engineering",
-    "location": "New Delhi (Manak Bhawan, Bahadur Shah Zafar Marg) & Regional Labs",
-    "duration": "2 - 3 Months",
-    "stipend": "₹10,000 / month",
-    "deadline": "2027-01-19",
-    "workMode": "Onsite",
-    "tags": [
-      "BIS",
-      "Standards",
-      "Quality Assurance",
-      "Mechanical",
-      "Chemical",
-      "Govt"
+    "category": "Govt",
+    "location": "New Delhi and branch offices across India",
+    "places": [
+      "New Delhi"
     ],
-    "hubSlug": "bis-internship",
+    "duration": "8 weeks or 6 months",
+    "stipend": "₹35,000 a month",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "bis-industrial-standardization-quality-engineering-internship-2026",
+    "field": "Hardware & Core",
+    "tags": [
+      "Government",
+      "Engineering",
+      "Mechanical",
+      "Law"
+    ],
     "applyUrl": "https://internshipshub.in/internships/bis-industrial-standardization-quality-engineering-internship-2026",
-    "datePosted": "2026-11-08",
-    "updatedAt": "2026-12-08",
+    "datePosted": "2026-09-22",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "BIS writes India's product standards. Its revised scheme of September 2026 takes students at technical departments in Delhi and at branch offices around the country.",
     "contentBlocks": [
       {
-        "title": "National Standards Formulation with BIS",
-        "content": "The Bureau of Indian Standards (BIS), India's National Standard Body, formulates Indian Standards (IS), manages the ISI mark and Hallmarking schemes, and operates world-class conformity assessment laboratories. Interns work on cutting-edge technical standards for EV batteries, solar PV panels, AI ethics, and structural earthquake safety.",
+        "title": "About the internship",
+        "content": "BIS writes India's product standards. Its revised scheme of September 2026 takes students at technical departments in Delhi and at branch offices around the country."
+      },
+      {
+        "title": "What you will do",
         "list": [
-          "Formulation of standard draft specifications conforming to ISO/IEC benchmarks",
-          "Laboratory mechanical and chemical testing methodologies (spectrometry, tensile tests)",
-          "Conformity assessment schemes & factory inspection digital surveillance",
-          "Standardization of consumer electronics battery degradation and lifecycle testing"
+          "Work with a technical department or branch office",
+          "See how a standard is written, tested and enforced",
+          "Be on site for the whole period"
         ]
       },
       {
-        "title": "Eligibility Requirements",
-        "content": "B.Tech/M.Tech students in Mechanical, Electrical, Chemical, Civil, Metallurgy, or Computer Science with >= 65% aggregate marks. Postgraduates in Chemistry and Physics are also eligible for central laboratory roles."
-      },
-      {
-        "title": "Frequently Asked Questions (FAQs)",
-        "content": "Q1: What are the primary shortlisting criteria for Bureau of Indian Standards (BIS)?\nSelection is strictly based on academic GPA, demonstrated subject-matter alignment through prior coursework or projects, and the endorsement of the applicant's home university.\n\nQ2: Will selected interns receive an official letter of recommendation or certificate?\nYes, all interns who submit a comprehensive project report approved by their assigned mentor will receive an official verifiable credential."
-      },
-      {
-        "title": "Application Strategy & Submission Checklist",
-        "content": "To maximize selection odds at Bureau of Indian Standards (BIS), follow this submission protocol:\n- Ensure your Statement of Purpose (SOP) references specific research areas or operational divisions within the organization.\n- Secure an official No Objection Certificate (NOC) on institutional letterhead signed by your Dean or Placement Director.\n- Highlight practical projects, code repositories (GitHub), or laboratory techniques directly relevant to this opportunity.",
+        "title": "Who can apply",
         "list": [
-          "Updated Curriculum Vitae (CV) emphasizing relevant coursework",
-          "Official Bonafide / NOC Letter from college Dean or TPO",
-          "Semester grade sheets verifying cumulative GPA cutoff",
-          "Valid Student ID Card & Government Identity Proof"
+          "Students of four-year, five-year integrated and postgraduate courses in the subjects BIS lists",
+          "75% average marks for the eight-week internship in most subjects, or 60% in law",
+          "Three-year undergraduate courses are not eligible, except a three-year law degree taken after graduation"
         ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: ₹25,000 for four weeks, or ₹35,000 a month for six months.",
+          "The eight-week internship usually runs between May and July."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "BIS takes interns through colleges and universities. Show the scheme to your placement cell and ask them to forward your application."
       }
     ]
   },
@@ -26327,7 +26392,7 @@
     "location": "Bengaluru, Karnataka (Jakkur Campus)",
     "duration": "8 Consecutive Weeks",
     "stipend": "₹10,000 / month + Free On-Campus Hostel Accommodation",
-    "deadline": "2027-01-20",
+    "deadline": "2027-01-15",
     "workMode": "Onsite",
     "tags": [
       "JNCASR",
@@ -26341,7 +26406,7 @@
     "hubSlug": "jncasr-srfp",
     "applyUrl": "https://internshipshub.in/internships/jawaharlal-nehru-centre-for-advanced-scientific-research-jncasr-internship",
     "datePosted": "2026-11-08",
-    "updatedAt": "2026-12-08",
+    "updatedAt": "2026-12-30",
     "contentBlocks": [
       {
         "title": "Frontier Scientific Research at JNCASR",
@@ -26738,53 +26803,59 @@
   },
   {
     "id": "csir-cftri-food-biochemical-engineering-summer-internship-2026",
-    "title": "CSIR-CFTRI – Food Processing Technology & Biochemical Engineering Summer Internship 2026",
+    "title": "Food Technology Internship",
     "organization": "Central Food Technological Research Institute (CSIR-CFTRI)",
-    "category": "Research",
+    "category": "Govt/Research",
     "location": "Mysuru, Karnataka",
-    "duration": "6 - 8 Weeks",
-    "stipend": "Premier Food R&D Lab Certification",
-    "deadline": "2027-01-20",
-    "workMode": "Onsite",
-    "tags": [
-      "CFTRI",
-      "Food Technology",
-      "Biochemical Engineering",
-      "CSIR",
+    "places": [
       "Mysuru"
     ],
-    "hubSlug": "cftri-internship",
+    "duration": "2 months",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "csir-cftri-food-biochemical-engineering-summer-internship-2026",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Food technology",
+      "Biochemistry"
+    ],
     "applyUrl": "https://internshipshub.in/internships/csir-cftri-food-biochemical-engineering-summer-internship-2026",
-    "datePosted": "2026-11-08",
-    "updatedAt": "2026-12-08",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "CFTRI in Mysuru is the national laboratory for food science. Its two-month internship includes a short research project with a mentor.",
     "contentBlocks": [
       {
-        "title": "Global Food Science Innovation at CSIR-CFTRI",
-        "content": "Central Food Technological Research Institute (CSIR-CFTRI) in Mysuru is globally renowned for food product development, post-harvest engineering, and food safety standards. Interns engage with pilot-scale extrusion processing, grain biotechnology, bioactive nutrient nano-encapsulation, and sensory analysis.",
+        "title": "About the internship",
+        "content": "CFTRI in Mysuru is the national laboratory for food science. Its two-month internship includes a short research project with a mentor."
+      },
+      {
+        "title": "What you will do",
         "list": [
-          "Supercritical fluid extraction of natural antioxidants and nutraceuticals",
-          "Microbial fermentation for plant-based alternative protein synthesis",
-          "Biodegradable food packaging films derived from agricultural biomass",
-          "Food toxicology, pesticide residue chromatography & microbial safety audits"
+          "Carry out a small research project",
+          "Hand in a brief report for your certificate"
         ]
       },
       {
-        "title": "Eligibility Scope",
-        "content": "B.Tech/M.Tech Food Technology, Biotechnology, Chemical Engineering, and M.Sc Microbiology/Chemistry with first-class academic records."
-      },
-      {
-        "title": "Frequently Asked Questions (FAQs)",
-        "content": "Q1: What are the primary shortlisting criteria for Central Food Technological Research Institute (CSIR-CFTRI)?\nSelection is strictly based on academic GPA, demonstrated subject-matter alignment through prior coursework or projects, and the endorsement of the applicant's home university.\n\nQ2: Will selected interns receive an official letter of recommendation or certificate?\nYes, all interns who submit a comprehensive project report approved by their assigned mentor will receive an official verifiable credential."
-      },
-      {
-        "title": "Application Strategy & Submission Checklist",
-        "content": "To maximize selection odds at Central Food Technological Research Institute (CSIR-CFTRI), follow this submission protocol:\n- Ensure your Statement of Purpose (SOP) references specific research areas or operational divisions within the organization.\n- Secure an official No Objection Certificate (NOC) on institutional letterhead signed by your Dean or Placement Director.\n- Highlight practical projects, code repositories (GitHub), or laboratory techniques directly relevant to this opportunity.",
+        "title": "Who can apply",
         "list": [
-          "Updated Curriculum Vitae (CV) emphasizing relevant coursework",
-          "Official Bonafide / NOC Letter from college Dean or TPO",
-          "Semester grade sheets verifying cumulative GPA cutoff",
-          "Valid Student ID Card & Government Identity Proof"
+          "Undergraduate and postgraduate students who need an internship for their course",
+          "At least 60% in the semesters you have finished, or 50% for SC and ST students"
         ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a fee.",
+          "The fee is ₹10,000 plus GST, ₹11,800 in all. SC and ST students pay half.",
+          "Accommodation is not provided."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Email the institute with the subject \"Internship\". Attach a signed letter from your head of department with the dates you want, at least a month ahead."
       }
     ]
   },
@@ -45222,5 +45293,1744 @@
     ],
     "applyUrl": "https://internshipshub.in/internships/alembic-pharma-vadodara-biotech-qa-2027",
     "hubSlug": "alembic-pharma-vadodara-biotech-qa-2027"
+  },
+  {
+    "id": "jncasr-north-east-summer-research-fellowship-2027",
+    "title": "North-East Summer Research Fellowship 2027",
+    "organization": "Jawaharlal Nehru Centre for Advanced Scientific Research (JNCASR)",
+    "category": "Research",
+    "location": "Host institutes across the eight north-eastern states",
+    "places": [
+      "Assam",
+      "Arunachal Pradesh",
+      "Manipur",
+      "Meghalaya",
+      "Mizoram",
+      "Nagaland",
+      "Sikkim",
+      "Tripura"
+    ],
+    "duration": "8 weeks",
+    "stipend": "₹25,000 for the eight weeks, plus train fare",
+    "monthlyPay": 12500,
+    "deadline": "2027-01-15",
+    "workMode": "Onsite",
+    "hubSlug": "jncasr-north-east-summer-research-fellowship-2027",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Science",
+      "Fellowship"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/jncasr-north-east-summer-research-fellowship-2027",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "JNCASR in Bengaluru runs this research fellowship for students from the eight north-eastern states. You spend eight weeks with a faculty mentor at an institute in the North-East, in one go or split between the summer and winter breaks.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "JNCASR in Bengaluru runs this research fellowship for students from the eight north-eastern states. You spend eight weeks with a faculty mentor at an institute in the North-East, in one go or split between the summer and winter breaks."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work on a research project in natural, mathematical, geological or engineering sciences",
+          "Agree the dates with your mentor and host institute",
+          "Up to two students may work with a group at JNCASR in Bengaluru instead"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Domiciled in Assam, Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim or Tripura",
+          "Studying for a BSc, BTech, MSc, MBBS or a similar degree at a recognised institution in India",
+          "Free for eight weeks during the academic year"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "The ₹25,000 is paid after you finish the eight weeks.",
+          "Up to 15 students are selected.",
+          "Train fare is paid at 3rd AC rates.",
+          "The application fee is ₹250."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply on the JNCASR website. Submit the online form and pay the ₹250 application fee there. The last date is 15 January 2027."
+      }
+    ]
+  },
+  {
+    "id": "chhattisgarh-slsa-law-internship-bilaspur",
+    "title": "Law Internship, February 2027",
+    "organization": "Chhattisgarh State Legal Services Authority",
+    "category": "Govt",
+    "location": "Bilaspur, Chhattisgarh",
+    "places": [
+      "Bilaspur"
+    ],
+    "duration": "3 weeks",
+    "stipend": "Pay not stated",
+    "deadline": "2027-01-25",
+    "workMode": "Onsite",
+    "hubSlug": "chhattisgarh-slsa-law-internship-bilaspur",
+    "field": "Policy & Govt",
+    "tags": [
+      "Law",
+      "Legal aid",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/chhattisgarh-slsa-law-internship-bilaspur",
+    "datePosted": "2026-11-28",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The Chhattisgarh legal services authority takes final-year law students for three weeks in February 2027. You spend 15 days with a district authority, three with the High Court legal services committee and three at the state authority in Bilaspur.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Chhattisgarh legal services authority takes final-year law students for three weeks in February 2027. You spend 15 days with a district authority, three with the High Court legal services committee and three at the state authority in Bilaspur."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with a district legal services authority from 1 to 15 February",
+          "Spend 16 to 18 February with the High Court legal services committee",
+          "Finish at the state authority from 19 to 21 February",
+          "Write a report of up to ten A4 pages"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Fifth-year students of a five-year law course",
+          "Third-year students of a three-year LLB"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You may miss at most three days. More than that means no certificate.",
+          "Applications by email are not accepted."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Download the form from the authority's website and attach a bonafide or recommendation letter from your college. Hand it in, or send it by registered post, to the district legal services authority where you want to intern. It must arrive by 25 January 2027."
+      }
+    ]
+  },
+  {
+    "id": "rajasthan-slsa-law-internship-jaipur",
+    "title": "Law Internship 2027, Monthly Batches",
+    "organization": "Rajasthan State Legal Services Authority",
+    "category": "Govt",
+    "location": "Jaipur, Rajasthan",
+    "places": [
+      "Jaipur"
+    ],
+    "duration": "About 4 weeks",
+    "stipend": "Pay not stated",
+    "deadline": "Monthly, by the 22nd",
+    "workMode": "Onsite",
+    "hubSlug": "rajasthan-slsa-law-internship-jaipur",
+    "field": "Policy & Govt",
+    "tags": [
+      "Law",
+      "Legal aid",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/rajasthan-slsa-law-internship-jaipur",
+    "datePosted": "2026-12-15",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The Rajasthan legal services authority runs a law internship every month of 2027. The February batch is 1 to 25 February, and March runs from 1 March to 1 April.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Rajasthan legal services authority runs a law internship every month of 2027. The February batch is 1 to 25 February, and March runs from 1 March to 1 April."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Visit courts and legal aid institutions",
+          "Take part in field and project work",
+          "Attend sessions on legal services"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Law students with a letter of recommendation from their college"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Each batch takes up to 100 students, first come, first served.",
+          "You arrange your own travel for visits."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the online form on the authority's website and attach a letter of recommendation. Apply by the 22nd of the month before the batch you want. For February 2027 that is 22 January."
+      }
+    ]
+  },
+  {
+    "id": "nalsa-law-internship-new-delhi",
+    "title": "Law Internship, One Month",
+    "organization": "National Legal Services Authority (NALSA)",
+    "category": "Govt",
+    "location": "New Delhi, Delhi",
+    "places": [
+      "New Delhi"
+    ],
+    "duration": "4 weeks",
+    "stipend": "Unpaid",
+    "deadline": "Monthly window, two months ahead",
+    "workMode": "Onsite",
+    "hubSlug": "nalsa-law-internship-new-delhi",
+    "field": "Policy & Govt",
+    "tags": [
+      "Law",
+      "Legal aid",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/nalsa-law-internship-new-delhi",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "NALSA, the national legal aid body, takes law students for one month at a time. Applications open two months before each internship month. For February 2027 they are open from 1 to 31 December 2026.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "NALSA, the national legal aid body, takes law students for one month at a time. Applications open two months before each internship month. For February 2027 they are open from 1 to 31 December 2026."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Learn how legal aid works across India",
+          "Spend about 10 days on field visits",
+          "Write an internship report and present what you learned"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Law students from any part of India",
+          "Able to attend in person from 10 am, Monday to Saturday"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no stipend, travel allowance or accommodation.",
+          "Bring your own laptop.",
+          "Avoid months when you have exams."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply on the Supreme Court's internship portal. No other way of applying is accepted. If the February window has closed, the next month's form opens on the 1st."
+      }
+    ]
+  },
+  {
+    "id": "uttarakhand-slsa-law-internship-nainital",
+    "title": "Law Internship, 21 Days",
+    "organization": "Uttarakhand State Legal Services Authority",
+    "category": "Govt",
+    "location": "Nainital, Uttarakhand",
+    "places": [
+      "Nainital"
+    ],
+    "duration": "21 days",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "uttarakhand-slsa-law-internship-nainital",
+    "field": "Policy & Govt",
+    "tags": [
+      "Law",
+      "Legal aid",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/uttarakhand-slsa-law-internship-nainital",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The Uttarakhand authority places law students with a district for 18 days, then brings them to its office at the High Court campus in Nainital for the last three.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Uttarakhand authority places law students with a district for 18 days, then brings them to its office at the High Court campus in Nainital for the last three."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Watch civil, criminal, family and revenue courts at work",
+          "Visit a jail clinic, a children's home and a mental health institution",
+          "Help at legal awareness camps and carry out a field survey",
+          "Keep a daily diary, checked each day"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "LLB, LLM and integrated law students",
+          "Research scholars in law or an allied subject, where the authority approves"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no allowance or accommodation.",
+          "Start only after you receive a written placement order."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form on the authority's website. Attach proof of identity, an enrolment certificate and a no-objection certificate where needed, then send it by post or email."
+      }
+    ]
+  },
+  {
+    "id": "andhra-pradesh-high-court-law-internship-amaravati",
+    "title": "High Court Law Internship",
+    "organization": "High Court of Andhra Pradesh",
+    "category": "Govt",
+    "location": "Amaravati, Andhra Pradesh",
+    "places": [
+      "Amaravati"
+    ],
+    "duration": "As agreed",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "andhra-pradesh-high-court-law-internship-amaravati",
+    "field": "Policy & Govt",
+    "tags": [
+      "Law",
+      "Legal aid",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/andhra-pradesh-high-court-law-internship-amaravati",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The High Court at Amaravati takes senior law students as interns. There is no single closing date: your application has to reach the court at least two weeks before you want to begin.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The High Court at Amaravati takes senior law students as interns. There is no single closing date: your application has to reach the court at least two weeks before you want to begin."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Do legal research for the court",
+          "Work with online research tools and office software"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Fourth or fifth-year students of a five-year law course",
+          "Final-year students of a three-year law course",
+          "A good academic record and basic computer skills"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Bring the original forwarding letter, CV and student ID on your first day."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Send the court's form with a forwarding letter from your college, your CV and an attested copy of your student ID to the Registrar General. Deliver it, post it or email it, with \"Application for Internship\" at the top."
+      }
+    ]
+  },
+  {
+    "id": "cag-headquarters-internship-new-delhi",
+    "title": "Audit and Accounts Internship",
+    "organization": "Comptroller and Auditor General of India (CAG)",
+    "category": "Govt",
+    "location": "New Delhi, Delhi",
+    "places": [
+      "New Delhi"
+    ],
+    "duration": "4 weeks to 6 months",
+    "stipend": "Unpaid",
+    "deadline": "Monthly, by the 20th",
+    "workMode": "Onsite",
+    "hubSlug": "cag-headquarters-internship-new-delhi",
+    "field": "Policy & Govt",
+    "tags": [
+      "Government",
+      "Audit",
+      "Public policy"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/cag-headquarters-internship-new-delhi",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "India's national auditor takes interns at its headquarters all year. The form is open from the 1st to the 20th of every month.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "India's national auditor takes interns at its headquarters all year. The form is open from the 1st to the 20th of every month."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Join one of the office's functional wings under a mentor",
+          "Work on a task agreed with that wing",
+          "Hand in a short report or paper at the end"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Undergraduates who have finished the fourth semester and scored 80% in Class 12",
+          "Postgraduates who have finished the second semester, and research scholars, with 60% in graduation",
+          "60% overall in the current course"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Bring your own laptop.",
+          "You can apply twice in a financial year."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply on the CAG training portal between the 1st and the 20th of the month."
+      }
+    ]
+  },
+  {
+    "id": "ncpor-polar-research-internship-goa",
+    "title": "Polar and Ocean Research Internship",
+    "organization": "National Centre for Polar and Ocean Research (NCPOR)",
+    "category": "Govt/Research",
+    "location": "Vasco da Gama, Goa",
+    "places": [
+      "Vasco da Gama"
+    ],
+    "duration": "2 to 12 months",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "ncpor-polar-research-internship-goa",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Ocean science",
+      "Climate"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/ncpor-polar-research-internship-goa",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "NCPOR in Goa runs India's Antarctic and Arctic science. Students can join a scientist there for a project, an internship or a dissertation.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "NCPOR in Goa runs India's Antarctic and Arctic science. Students can join a scientist there for a project, an internship or a dissertation."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with an NCPOR scientist on polar or ocean research",
+          "Agree the topic with your supervisor before you apply"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students in the fourth year of a four-year bachelor's degree",
+          "Students from the third year of a five-year integrated master's",
+          "Postgraduate students whose course includes a project"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You need a scientist's written consent first.",
+          "Accommodation and medical care are not provided."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Write to an NCPOR scientist and get their consent. Then fill in the online form with your CV, marksheet and a letter from your head of department in the centre's format."
+      }
+    ]
+  },
+  {
+    "id": "csir-ihbt-internship-palampur",
+    "title": "Himalayan Biotechnology Research Internship",
+    "organization": "CSIR-Institute of Himalayan Bioresource Technology (IHBT)",
+    "category": "Govt/Research",
+    "location": "Palampur, Himachal Pradesh",
+    "places": [
+      "Palampur"
+    ],
+    "duration": "Up to 1 year",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "csir-ihbt-internship-palampur",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Biotechnology",
+      "Biology"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/csir-ihbt-internship-palampur",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "This government laboratory in Palampur studies the plants and microbes of the Himalaya. It takes students for training and project work through the year.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "This government laboratory in Palampur studies the plants and microbes of the Himalaya. It takes students for training and project work through the year."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Join a laboratory for training or a research project",
+          "Write a project report if you stay longer than a month"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students on an undergraduate or postgraduate degree, with a recommendation from their college",
+          "People who have finished their degree, on a separate form"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a training charge.",
+          "There is a training charge: ₹15,000 for one to three months, then ₹5,000 for each extra month, plus 18% GST.",
+          "Some fee concessions are offered, for up to 10 candidates."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form in the institute's guidelines and send it with your marksheets and college letter, by email or post, at least a month before you want to start."
+      }
+    ]
+  },
+  {
+    "id": "gidm-disaster-management-internship-gandhinagar",
+    "title": "Disaster Risk Internship",
+    "organization": "Gujarat Institute of Disaster Management (GIDM)",
+    "category": "Govt",
+    "location": "Gandhinagar, Gujarat",
+    "places": [
+      "Gandhinagar"
+    ],
+    "duration": "8 weeks or more",
+    "stipend": "₹12,000 a month",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "gidm-disaster-management-internship-gandhinagar",
+    "field": "Policy & Govt",
+    "tags": [
+      "Government",
+      "Policy",
+      "Disaster risk"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/gidm-disaster-management-internship-gandhinagar",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "GIDM is the Gujarat government's training institute for disaster management. Interns help with training programmes, guidance notes and field data, and visit places such as the state emergency operation centre.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "GIDM is the Gujarat government's training institute for disaster management. Interns help with training programmes, guidance notes and field data, and visit places such as the state emergency operation centre."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Help run training programmes",
+          "Draft operating procedures and guidance notes",
+          "Collect data for publications",
+          "Go on study visits to emergency and weather services"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Indian students on a bachelor's, master's or PhD course in the subjects listed on the GIDM page"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You work on campus. Online and hybrid internships are not offered.",
+          "Hostel and food are available at a subsidised rate.",
+          "You can take one day of leave a month."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Read the internship policy on the GIDM page, then use the application form linked there."
+      }
+    ]
+  },
+  {
+    "id": "bsbccl-civil-engineering-training-patna",
+    "title": "Civil, Electrical and Architecture Training",
+    "organization": "Bihar State Building Construction Corporation (BSBCCL)",
+    "category": "Govt",
+    "location": "Patna, Bihar",
+    "places": [
+      "Patna"
+    ],
+    "duration": "4 weeks",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "bsbccl-civil-engineering-training-patna",
+    "field": "Hardware & Core",
+    "tags": [
+      "Civil engineering",
+      "Electrical",
+      "Architecture",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/bsbccl-civil-engineering-training-patna",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The Bihar government's building company offers four weeks of summer or winter training on its projects. It costs nothing to join.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Bihar government's building company offers four weeks of summer or winter training on its projects. It costs nothing to join."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Learn how public buildings are planned and built",
+          "See work on the corporation's projects"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "BE or BTech students in civil or electrical engineering",
+          "BArch students"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no fee and no stipend.",
+          "Equipment on site is for staff only."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form on the corporation's website. Attach the original letter from your college, addressed to the Managing Director, with two photographs and a copy of your college ID."
+      }
+    ]
+  },
+  {
+    "id": "jharkhand-grassroots-innovation-internship",
+    "title": "Grassroots Innovation Internship",
+    "organization": "Jharkhand Council on Science, Technology and Innovation",
+    "category": "Govt",
+    "location": "Village panchayats across Jharkhand",
+    "places": [
+      "Jharkhand"
+    ],
+    "duration": "8 weeks",
+    "stipend": "₹10,000 for the eight weeks, in two parts",
+    "monthlyPay": 5000,
+    "deadline": "Dates on the portal",
+    "workMode": "Onsite",
+    "hubSlug": "jharkhand-grassroots-innovation-internship",
+    "field": "Policy & Govt",
+    "tags": [
+      "Government",
+      "Rural development",
+      "Field research"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/jharkhand-grassroots-innovation-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "Teams of four students spend eight weeks with a village panchayat in Jharkhand, writing down local knowledge and inventions. The state covers all 4,345 panchayats and up to 17,380 students a year.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "Teams of four students spend eight weeks with a village panchayat in Jharkhand, writing down local knowledge and inventions. The state covers all 4,345 panchayats and up to 17,380 students a year."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Take a week of online training",
+          "Visit at least two villages and report on each",
+          "Record traditional knowledge and rural inventions",
+          "Present what you found to the panchayat"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Undergraduate students at state and private universities in Jharkhand",
+          "A team of four with a faculty mentor from your college"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Your bank account must be linked to Aadhaar to be paid.",
+          "Registration dates change each year and are posted on the portal."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Your faculty mentor registers the team on the state's portal. Ask your college coordinator for the current dates."
+      }
+    ]
+  },
+  {
+    "id": "kerala-state-biodiversity-board-internship",
+    "title": "Biodiversity Internship",
+    "organization": "Kerala State Biodiversity Board",
+    "category": "Govt/Research",
+    "location": "Thiruvananthapuram, Kerala",
+    "places": [
+      "Thiruvananthapuram"
+    ],
+    "duration": "As agreed",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "kerala-state-biodiversity-board-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Biodiversity",
+      "Conservation",
+      "Research"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/kerala-state-biodiversity-board-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "Kerala's biodiversity board takes students, alone or in groups of up to ten, for work on conserving the state's plants and animals.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "Kerala's biodiversity board takes students, alone or in groups of up to ten, for work on conserving the state's plants and animals."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work on a conservation topic under the board's coordinator",
+          "Hand in a report and present your findings"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students applying alone or in a group of up to ten",
+          "Your head of institution has to sign the form"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You cover your own travel, stay and medical costs.",
+          "Publishing anything from the data needs the board's permission."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Send the signed form to the Member Secretary at least a month before you want to start."
+      }
+    ]
+  },
+  {
+    "id": "kerala-startup-mission-academic-internship",
+    "title": "Academic Internship",
+    "organization": "Kerala Startup Mission",
+    "category": "Govt",
+    "location": "Thiruvananthapuram, Ernakulam, Palakkad, Kozhikode and Kasaragod",
+    "places": [
+      "Thiruvananthapuram",
+      "Kochi",
+      "Palakkad",
+      "Kozhikode",
+      "Kasaragod"
+    ],
+    "duration": "4 weeks to 6 months",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "kerala-startup-mission-academic-internship",
+    "field": "Finance & Product",
+    "tags": [
+      "Startups",
+      "Business",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/kerala-startup-mission-academic-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "Kerala Startup Mission is the state's agency for new companies. Students can spend one to six months in one of its teams.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "Kerala Startup Mission is the state's agency for new companies. Students can spend one to six months in one of its teams."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Join one of the mission's teams and report to its head",
+          "Work in person at one of its offices, during office hours",
+          "Travel for some tasks"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students at Kerala institutions, and students from Kerala studying elsewhere",
+          "Recent graduates waiting to start a further course"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "An offer is made only when a team needs someone.",
+          "You can apply once a year.",
+          "Bring your own laptop."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Use the online form on the programme page. Apply between one and six months before the month you want."
+      }
+    ]
+  },
+  {
+    "id": "kerala-human-rights-commission-internship",
+    "title": "Human Rights Internship, Up to 14 Days",
+    "organization": "Kerala State Human Rights Commission",
+    "category": "Govt",
+    "location": "Thiruvananthapuram, Kerala",
+    "places": [
+      "Thiruvananthapuram"
+    ],
+    "duration": "Up to 14 days",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "kerala-human-rights-commission-internship",
+    "field": "Policy & Govt",
+    "tags": [
+      "Human rights",
+      "Law",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/kerala-human-rights-commission-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "A short placement at the Kerala human rights commission. You follow how complaints are heard and write up at least five decided cases.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "A short placement at the Kerala human rights commission. You follow how complaints are heard and write up at least five decided cases."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Watch proceedings and keep a daily record",
+          "Study at least five cases decided while you are there",
+          "Write a report to the commission's outline"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "College and university students with a bonafide letter"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You wear your college uniform and ID card.",
+          "Collect your certificate within two weeks of finishing."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Send the commission's form to the Secretary with a bonafide letter, a copy of your college ID and a photograph."
+      }
+    ]
+  },
+  {
+    "id": "lpsc-isro-internship-valiamala",
+    "title": "Rocket Propulsion Internship, Summer 2027",
+    "organization": "Liquid Propulsion Systems Centre (LPSC), ISRO",
+    "category": "Govt/Research",
+    "location": "Valiamala, Kerala",
+    "places": [
+      "Valiamala"
+    ],
+    "duration": "21 to 45 days",
+    "stipend": "Unpaid",
+    "deadline": "Opens 16 February 2027",
+    "workMode": "Onsite",
+    "hubSlug": "lpsc-isro-internship-valiamala",
+    "field": "Hardware & Core",
+    "tags": [
+      "Aerospace",
+      "Mechanical",
+      "ISRO",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/lpsc-isro-internship-valiamala",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "LPSC builds the liquid engines for ISRO's rockets. Applications for internships between 1 May and 31 July 2027 open on 16 February and close on 15 March 2027.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "LPSC builds the liquid engines for ISRO's rockets. Applications for internships between 1 May and 31 July 2027 open on 16 February and close on 15 March 2027."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Spend 21 to 45 days at the centre",
+          "Work in an area related to your branch"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "BE, BTech, ME and MTech students on regular campus courses",
+          "Branches: mechanical, aerospace, electronics, computer science, civil, chemical and related"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no stipend.",
+          "You can do one internship there per degree.",
+          "LPSC says demand is high, so apply elsewhere too."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "From 16 February 2027, download the form from the LPSC page, have your principal or head of department sign it, and upload it with the online form."
+      }
+    ]
+  },
+  {
+    "id": "north-east-network-internship",
+    "title": "Women's Rights and Development Internship",
+    "organization": "North East Network",
+    "category": "Research",
+    "location": "Assam, Meghalaya and Nagaland",
+    "places": [
+      "Guwahati",
+      "Shillong",
+      "Chizami"
+    ],
+    "duration": "3 to 9 weeks",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "north-east-network-internship",
+    "field": "Policy & Govt",
+    "tags": [
+      "NGO",
+      "Social media",
+      "Gender",
+      "Policy"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/north-east-network-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "North East Network is a women's rights organisation working in Assam, Meghalaya and Nagaland. Interns join one of its programmes or help with writing and design.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "North East Network is a women's rights organisation working in Assam, Meghalaya and Nagaland. Interns join one of its programmes or help with writing and design."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Support a programme on site",
+          "Or work on reports, social media or graphic design, part of which can be done remotely"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students from the third year of graduation onwards",
+          "People looking to start a career in the development sector"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Students need a letter from the head of their institution."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the form linked on the organisation's internship page."
+      }
+    ]
+  },
+  {
+    "id": "snow-leopard-conservancy-ladakh-internship",
+    "title": "Snow Leopard Conservation Internship",
+    "organization": "Snow Leopard Conservancy India Trust",
+    "category": "Research",
+    "location": "Leh, Ladakh",
+    "places": [
+      "Leh"
+    ],
+    "duration": "As agreed",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "snow-leopard-conservancy-ladakh-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Wildlife",
+      "Conservation",
+      "Research"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/snow-leopard-conservancy-ladakh-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "This trust in Leh protects snow leopards by working with the villages that live beside them. Volunteers and interns join all year, and most of all from May to September.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "This trust in Leh protects snow leopards by working with the villages that live beside them. Volunteers and interns join all year, and most of all from May to September."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Set and check camera traps",
+          "Survey prey animals and map snow leopard habitat",
+          "Help with village homestays, handicrafts and school programmes",
+          "Enter data and write reports"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Anyone with a real interest in big cats and high mountains"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "The internet in Ladakh is patchy, so allow about a week for a reply."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Email the volunteer coordinator. The address is on the trust's volunteer page."
+      }
+    ]
+  },
+  {
+    "id": "munshi-aziz-bhat-museum-kargil-internship",
+    "title": "Silk Route Museum Internship",
+    "organization": "Munshi Aziz Bhat Museum",
+    "category": "Research",
+    "location": "Kargil, Ladakh",
+    "places": [
+      "Kargil"
+    ],
+    "duration": "As agreed",
+    "stipend": "Stay, plus travel costs or a small stipend",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "munshi-aziz-bhat-museum-kargil-internship",
+    "field": "Design, Marketing & Media",
+    "tags": [
+      "Museum",
+      "Heritage",
+      "Content"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/munshi-aziz-bhat-museum-kargil-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "A family museum in Kargil looks after objects from the Central Asian trade route. It invites students and professionals to help run it.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "A family museum in Kargil looks after objects from the Central Asian trade route. It invites students and professionals to help run it."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Take on a project that suits your skills",
+          "Work with a collection of silk route objects and manuscripts"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students and professionals with a skill the museum can use"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You get a basic shared room, wifi and a kitchen to cook in.",
+          "The museum either pays your travel or gives a small monthly stipend."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Email or phone the museum with your background, your CV or portfolio, and the project you would like to do."
+      }
+    ]
+  },
+  {
+    "id": "himalayan-ecotourism-internship-tirthan-valley",
+    "title": "Ecotourism and Conservation Internship",
+    "organization": "Himalayan Ecotourism",
+    "category": "Management",
+    "location": "Tirthan Valley, Himachal Pradesh, and Ladakh",
+    "places": [
+      "Tirthan Valley",
+      "Leh"
+    ],
+    "duration": "3 weeks or more",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "himalayan-ecotourism-internship-tirthan-valley",
+    "field": "Finance & Product",
+    "tags": [
+      "Conservation",
+      "Video",
+      "Marketing",
+      "Social enterprise"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/himalayan-ecotourism-internship-tirthan-valley",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "This social enterprise beside the Great Himalayan National Park works with a cooperative of local people. Interns help with forest restoration, women's livelihoods and running the business.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "This social enterprise beside the Great Himalayan National Park works with a cooperative of local people. Interns help with forest restoration, women's livelihoods and running the business."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Test ways of restoring forest near the village of Chipni",
+          "Run forest fire awareness in schools and villages",
+          "Make videos, or help with marketing and software",
+          "In Ladakh, survey villages or study water and glaciers"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students, working professionals and retired people"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: Unpaid, you pay your host family.",
+          "You stay with a local family and pay a subsidised amount for room and meals.",
+          "You get a certificate after three weeks."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Email the team at the address on their page. Say which project you want to join."
+      }
+    ]
+  },
+  {
+    "id": "wadia-institute-himalayan-geology-internship-dehradun",
+    "title": "Himalayan Geology Internship",
+    "organization": "Wadia Institute of Himalayan Geology",
+    "category": "Govt/Research",
+    "location": "Dehradun, Uttarakhand",
+    "places": [
+      "Dehradun"
+    ],
+    "duration": "1 to 3 months",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "Several batches a year",
+    "workMode": "Onsite",
+    "hubSlug": "wadia-institute-himalayan-geology-internship-dehradun",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Geology",
+      "Earth science"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/wadia-institute-himalayan-geology-internship-dehradun",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "The Wadia Institute studies how the Himalaya formed and how it still moves. It ran several self-funded student batches in 2026, the latest announced in October.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Wadia Institute studies how the Himalaya formed and how it still moves. It ran several self-funded student batches in 2026, the latest announced in October."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with a scientist on rocks, earthquakes, glaciers or landslides",
+          "Use the institute's existing samples and data"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Geology and earth science students. A scientist's consent helps your application"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a ₹3,000 fee.",
+          "An internship of one to three months costs ₹3,000. A dissertation of four to six months costs ₹5,000.",
+          "There is no financial support, and rooms are limited."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Watch the institute's page for the next batch, and write to a scientist whose work you know before you apply."
+      }
+    ]
+  },
+  {
+    "id": "institute-of-nano-science-and-technology-inst-internship",
+    "title": "Nanoscience Research Internship",
+    "organization": "Institute of Nano Science and Technology (INST)",
+    "category": "Govt/Research",
+    "location": "Mohali, Punjab",
+    "places": [
+      "Mohali"
+    ],
+    "duration": "2 months to 1 year",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "institute-of-nano-science-and-technology-inst-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Nanoscience",
+      "Chemistry",
+      "Physics"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/institute-of-nano-science-and-technology-inst-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "INST in Mohali is a government institute for nanoscience. You find a faculty member who will take you, and the institute handles the rest.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "INST in Mohali is a government institute for nanoscience. You find a faculty member who will take you, and the institute handles the rest."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work in a laboratory alongside a PhD student",
+          "Pass a safety test before you enter the lab"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Third-year BSc students",
+          "Third or fourth-year BTech students",
+          "MSc and MTech students",
+          "BS-MS students in the third to fifth year"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a ₹2,000 fee plus GST.",
+          "There is a one-time fee of ₹2,000 plus 18% GST, with no waivers.",
+          "Hostel rooms are kept for PhD scholars, so arrange your own stay."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Email one faculty member at a time from the institute's scientist list. Once someone agrees, they forward your application. Allow at least a month."
+      }
+    ]
+  },
+  {
+    "id": "north-eastern-space-applications-centre-nesac-internship",
+    "title": "Space Applications Internship",
+    "organization": "North Eastern Space Applications Centre (NESAC)",
+    "category": "Govt/Research",
+    "location": "Umiam, Meghalaya",
+    "places": [
+      "Umiam"
+    ],
+    "duration": "Up to 45 days",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "north-eastern-space-applications-centre-nesac-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Satellite",
+      "Drone",
+      "Research",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/north-eastern-space-applications-centre-nesac-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "NESAC, by the lake at Umiam near Shillong, uses satellites and drones to help the north-eastern states with farming, floods and maps.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "NESAC, by the lake at Umiam near Shillong, uses satellites and drones to help the north-eastern states with farming, floods and maps."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with a scientist on remote sensing, mapping or drone projects",
+          "Hand in a report, which is assessed before you get a certificate"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Undergraduate, postgraduate and PhD students",
+          "Graduates within six months of finishing",
+          "A 60% average, or 6.32 CGPA"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no stipend or accommodation.",
+          "The 45 days don't have to be continuous."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply on NESAC's outreach portal, linked from this page. You need a bonafide certificate saying the internship is part of your course."
+      }
+    ]
+  },
+  {
+    "id": "csir-central-drug-research-institute-csir-cdri-internship",
+    "title": "Drug Research Training for Postgraduates",
+    "organization": "CSIR-Central Drug Research Institute (CDRI)",
+    "category": "Govt/Research",
+    "location": "Lucknow, Uttar Pradesh",
+    "places": [
+      "Lucknow"
+    ],
+    "duration": "4 months to 1 year",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "csir-central-drug-research-institute-csir-cdri-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Pharmacy",
+      "Biology",
+      "Chemistry"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/csir-central-drug-research-institute-csir-cdri-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "CDRI in Lucknow is one of India's main laboratories for new medicines. It takes postgraduate students for training and dissertation work through the year.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "CDRI in Lucknow is one of India's main laboratories for new medicines. It takes postgraduate students for training and dissertation work through the year."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work in a laboratory that matches your subject",
+          "Complete your dissertation or project"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Postgraduate students with at least 55% in every exam from high school to graduation"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay ₹5,000 a month.",
+          "The fee is ₹5,000 a month including GST, paid when you join.",
+          "Hostel rooms are limited and cost ₹50 a day."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply through the skill development portal on the CDRI website. Your place depends on lab space in your area."
+      }
+    ]
+  },
+  {
+    "id": "csir-central-road-research-institute-csir-crri-internship",
+    "title": "Road and Transport Research Internship",
+    "organization": "CSIR-Central Road Research Institute (CRRI)",
+    "category": "Govt/Research",
+    "location": "New Delhi, Delhi",
+    "places": [
+      "New Delhi"
+    ],
+    "duration": "6 weeks to 6 months",
+    "stipend": "Unpaid",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "csir-central-road-research-institute-csir-crri-internship",
+    "field": "Hardware & Core",
+    "tags": [
+      "Research",
+      "Civil engineering",
+      "Mechanical",
+      "Transport"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/csir-central-road-research-institute-csir-crri-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "CRRI is the national laboratory for roads, bridges and traffic. It reads applications in the first week of each month and posts the list of selected students by the 10th.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "CRRI is the national laboratory for roads, bridges and traffic. It reads applications in the first week of each month and posts the list of selected students by the 10th."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with a research division on roads, bridges or traffic",
+          "Hand in a report when you finish"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Graduate students who have finished the sixth semester, for at least six weeks",
+          "Postgraduate students who have finished the second semester, for six months"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "There is no stipend."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Fill in the online form on the CRRI website, then email the documents it asks for with your application number."
+      }
+    ]
+  },
+  {
+    "id": "icrisat-internship-hyderabad",
+    "title": "Dryland Agriculture Internship",
+    "organization": "ICRISAT",
+    "category": "Research",
+    "location": "Patancheru, Telangana",
+    "places": [
+      "Patancheru"
+    ],
+    "duration": "6 weeks to 3 months",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "icrisat-internship-hyderabad",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Agriculture",
+      "Science"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/icrisat-internship-hyderabad",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "ICRISAT is an international research institute near Hyderabad that improves crops for dry land. Students can join its researchers for six weeks to three months.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "ICRISAT is an international research institute near Hyderabad that improves crops for dry land. Students can join its researchers for six weeks to three months."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Work with a research team on crops, soils or farm data",
+          "Use the internship towards your degree"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students whose course includes an internship",
+          "Recent graduates building skills for study or work"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a fee.",
+          "There is a ₹1,500 application fee, which isn't refunded, and a bench fee of 100 US dollars.",
+          "You need your own health and accident insurance.",
+          "Applications are reviewed in March, June and September."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Apply online through the link on ICRISAT's learning page, at least 45 days before you want to start."
+      }
+    ]
+  },
+  {
+    "id": "institute-of-life-sciences-bhubaneswar-internship",
+    "title": "Life Sciences Summer Training",
+    "organization": "Institute of Life Sciences, Bhubaneswar",
+    "category": "Govt/Research",
+    "location": "Bhubaneswar, Odisha",
+    "places": [
+      "Bhubaneswar"
+    ],
+    "duration": "As agreed",
+    "stipend": "Unpaid, and there is a fee",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "institute-of-life-sciences-bhubaneswar-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Research",
+      "Biology",
+      "Biotechnology"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/institute-of-life-sciences-bhubaneswar-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "fee": true,
+    "description": "ILS is a government biology institute in Bhubaneswar. Each scientist takes up to two dissertation students and two summer interns a year.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "ILS is a government biology institute in Bhubaneswar. Each scientist takes up to two dissertation students and two summer interns a year."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Learn laboratory methods from senior research fellows",
+          "Work on a project with the scientist who accepted you"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students with a bonafide certificate from their college or university"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Pay: You pay a fee when you join.",
+          "Hostel rooms depend on what is free.",
+          "The fee is paid on joining."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Write to a scientist first. Once they confirm, collect the form from the academic section and return it signed with your bonafide certificate."
+      }
+    ]
+  },
+  {
+    "id": "atree-ecology-internship-bengaluru",
+    "title": "Ecology and Environment Internship",
+    "organization": "Ashoka Trust for Research in Ecology and the Environment (ATREE)",
+    "category": "Research",
+    "location": "Bengaluru, Karnataka",
+    "places": [
+      "Bengaluru"
+    ],
+    "duration": "As agreed",
+    "stipend": "Unpaid, with a few exceptions",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "atree-ecology-internship-bengaluru",
+    "field": "Research & Science",
+    "tags": [
+      "Ecology",
+      "Conservation",
+      "Research"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/atree-ecology-internship-bengaluru",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "ATREE studies forests, water, climate and wildlife from its Bengaluru campus and field sites. Interns are matched to a current project.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "ATREE studies forests, water, climate and wildlife from its Bengaluru campus and field sites. Interns are matched to a current project."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Help a research project in the field, the lab or the office",
+          "Or work on outreach and environmental education"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Undergraduates, postgraduates and mid-career professionals",
+          "Good writing and organising skills"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "ATREE doesn't offer paid internships. A project may sometimes pay a small scholarship."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Write to the faculty member whose work interests you, copy in the internship address on the page, and attach the application form."
+      }
+    ]
+  },
+  {
+    "id": "dakshin-foundation-coastal-marine-internship",
+    "title": "Coastal and Marine Internship",
+    "organization": "Dakshin Foundation",
+    "category": "Research",
+    "location": "Bengaluru, and coastal field sites including the Andaman Islands",
+    "places": [
+      "Bengaluru",
+      "Wandoor"
+    ],
+    "duration": "Set by your course",
+    "stipend": "Pay not stated",
+    "deadline": "All year",
+    "workMode": "Onsite",
+    "hubSlug": "dakshin-foundation-coastal-marine-internship",
+    "field": "Research & Science",
+    "tags": [
+      "Marine",
+      "Conservation",
+      "Research"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/dakshin-foundation-coastal-marine-internship",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "Dakshin works with fishing communities and studies turtles, reefs and coasts, including at the Andaman and Nicobar Environment Team's base. It hosts formal student internships and dissertations.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "Dakshin works with fishing communities and studies turtles, reefs and coasts, including at the Andaman and Nicobar Environment Team's base. It hosts formal student internships and dissertations."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Join a programme on fisheries, turtles, reefs or coastal communities",
+          "Do a dissertation in natural or social science"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Undergraduate, master's and doctoral students"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "Say early on what your course requires and what support you need."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Look through the programmes on the site, then write to the one that fits with your course requirements and dates."
+      }
+    ]
+  },
+  {
+    "id": "aiggpa-public-policy-internship-bhopal",
+    "title": "Good Governance Internship",
+    "organization": "Atal Bihari Vajpayee Institute of Good Governance and Policy Analysis (AIGGPA)",
+    "category": "Govt",
+    "location": "Bhopal, Madhya Pradesh",
+    "places": [
+      "Bhopal"
+    ],
+    "duration": "2 to 6 months",
+    "stipend": "₹10,000 a month, plus train fare",
+    "deadline": "Ask the institute",
+    "workMode": "Onsite",
+    "hubSlug": "aiggpa-public-policy-internship-bhopal",
+    "field": "Policy & Govt",
+    "tags": [
+      "Policy",
+      "Governance",
+      "Government"
+    ],
+    "applyUrl": "https://internshipshub.in/internships/aiggpa-public-policy-internship-bhopal",
+    "updatedAt": "2026-12-30",
+    "checkedAt": "2026-12-30",
+    "description": "The Madhya Pradesh government's policy institute takes postgraduates to work on live schemes and studies.",
+    "contentBlocks": [
+      {
+        "title": "About the internship",
+        "content": "The Madhya Pradesh government's policy institute takes postgraduates to work on live schemes and studies."
+      },
+      {
+        "title": "What you will do",
+        "list": [
+          "Join a project at one of the institute's centres",
+          "Go on field visits",
+          "Write a report and present it a week before you finish"
+        ]
+      },
+      {
+        "title": "Who can apply",
+        "list": [
+          "Students on a postgraduate course",
+          "People who finished one within the last two academic years"
+        ]
+      },
+      {
+        "title": "Good to know",
+        "list": [
+          "You need a no-objection letter from your dean, head of department or placement office.",
+          "The page was last updated in June 2024, so confirm the terms before you plan around them."
+        ]
+      },
+      {
+        "title": "How to apply",
+        "content": "Download the form from the institute's page and ask your college to forward it with a no-objection letter."
+      }
+    ]
   }
 ]

@@ -25,6 +25,16 @@ export type RawInternship = {
   opportunityType?: string;
   description?: string;
   contentBlocks?: ContentBlock[];
+  /** Exact towns or states, when the location line is too loose to place on the map */
+  places?: string[];
+  /** Field, when the title alone would put it in the wrong one */
+  field?: string;
+  /** Monthly value of a stipend that is stated as a total */
+  monthlyPay?: number;
+  /** Day the details were read on the organisation's own website */
+  checkedAt?: string;
+  /** The organisation charges for the placement or for applying */
+  fee?: boolean;
 };
 
 export type NormalizedWorkMode = "Remote" | "Hybrid" | "On-site";
@@ -119,6 +129,7 @@ function inferDurationBucket(duration?: string): EnrichedInternship["durationBuc
 }
 
 function inferDomain(item: RawInternship): string {
+  if (item.field) return item.field;
   const text = `${item.title} ${item.category} ${(item.tags || []).join(" ")}`.toLowerCase();
   if (/(\bai\b|\bml\b|ai\/ml|ai & machine learning|machine learning|deep learning|llm|nlp|computer vision|genai)/.test(text)) {
     return "AI/ML";
@@ -207,7 +218,7 @@ export const ALL_INTERNSHIPS: EnrichedInternship[] = rawList.map((item) => {
       ].includes(item.category));
 
   const normalizedWorkMode = inferWorkMode(item);
-  const stipendValue = parseStipendValue(item.stipend);
+  const stipendValue = item.monthlyPay ?? parseStipendValue(item.stipend);
   const isPaid = inferIsPaid(item.stipend, stipendValue);
 
   return {
@@ -322,6 +333,13 @@ const ACADEMIC_KEYWORDS = [
   "XLRI",
   "(TISS)",
   "NLSIU",
+  "NCPOR",
+  "NESAC",
+  "(INST)",
+  "(ATREE)",
+  "ICRISAT",
+  "WADIA INSTITUTE",
+  "INSTITUTE OF LIFE SCIENCES",
   "ICMR",
 ];
 

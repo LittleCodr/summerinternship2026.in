@@ -2,16 +2,21 @@
 import { LISTINGS, byDeadline } from "./catalog";
 import { CITIES } from "./cities";
 import { DOMAINS, type Lite } from "./listing";
+import { PLACES } from "./places";
+import { STATES } from "./states.mjs";
 
 export type Hub = {
   slug: string;
-  group: "type" | "field" | "city";
+  group: "type" | "field" | "city" | "state";
   /** Used mid-sentence and in links: "IIT internships" */
   name: string;
   h1: string;
   title: string;
   note?: string;
   test: (x: Lite) => boolean;
+  /** State pages only: map code, and towns with listings, busiest first */
+  code?: string;
+  towns?: string[];
 };
 
 const flag = (f: string) => (x: Lite) => x.flags.includes(f);
@@ -80,7 +85,25 @@ const CITY_HUBS: Hub[] = CITIES.filter((c) => LISTINGS.filter((x) => x.city === 
   };
 });
 
-export const HUBS: Hub[] = [...TYPE_HUBS, ...FIELD_HUBS, ...CITY_HUBS].filter((h) => LISTINGS.some(h.test));
+const inState = (x: Lite, code: string) => Boolean(x.at?.split(" ").some((k) => PLACES.get(k)?.state === code));
+export const stateListings = (code: string) => LISTINGS.filter((x) => inState(x, code)).sort(byDeadline);
+
+/** A state gets its own page from three listings up. Delhi, Goa, Chandigarh and Sikkim are already city pages. */
+const MIN_STATE = 3;
+const CITY_PAGE: Record<string, string> = { dl: "internships-in-delhi-ncr", ga: "internships-in-goa", ch: "internships-in-chandigarh", sk: "internships-in-sikkim" };
+const STATE_HUBS: Hub[] = STATES.filter((s) => !CITY_HUBS.some((h) => h.slug === CITY_PAGE[s.code]) && stateListings(s.code).length >= MIN_STATE).map((s) => {
+  const seen = new Map<string, number>();
+  for (const x of stateListings(s.code)) for (const k of x.at!.split(" ")) if (PLACES.get(k)!.state === s.code && !k.startsWith("all-")) seen.set(PLACES.get(k)!.name, (seen.get(PLACES.get(k)!.name) || 0) + 1);
+  const towns = [...seen].sort((m, n) => n[1] - m[1]).map(([name]) => name);
+  return {
+    slug: `internships-in-${s.name.toLowerCase().replace(/[^a-z]+/g, "-")}`, group: "state", name: `internships in ${s.name}`, h1: `Internships in ${s.name}`,
+    title: [`Internships in ${s.name} 2026–27: ${towns.slice(0, 2).join(" & ")}`, `Internships in ${s.name} 2026–27`].find((t) => t.length <= 62)!,
+    towns, code: s.code, test: (x) => inState(x, s.code),
+  };
+});
+export const STATE_HUB_SLUG = new Map(STATES.map((s) => [s.code, STATE_HUBS.find((h) => h.code === s.code)?.slug ?? CITY_HUBS.find((h) => h.slug === CITY_PAGE[s.code])?.slug]));
+
+export const HUBS: Hub[] = [...TYPE_HUBS, ...FIELD_HUBS, ...CITY_HUBS, ...STATE_HUBS].filter((h) => LISTINGS.some(h.test));
 export const hubListings = (h: Hub) => LISTINGS.filter(h.test).sort(byDeadline);
 export const hubCount = (h: Hub) => LISTINGS.filter(h.test).length;
 

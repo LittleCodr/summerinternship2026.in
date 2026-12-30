@@ -1,0 +1,5 @@
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 40px; margin-top: 12px; }
+.list li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.35; content-visibility: auto; contain-intrinsic-size: auto 89px; }
+.list img { width: 64px; height: 64px; border-radius: 16px; }
+.list b { display: block; font-weight: 580; }
+.list span { font-size: 0.94rem; color: var(--muted); overflow-wrap: anywhere; }

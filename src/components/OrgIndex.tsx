@@ -27,7 +27,7 @@ export default function OrgIndex({ h1, lead, noun, path, orgs }: { h1: string; l
             <ul>{groups.get(l)!.map((o) => {
               const p = toOrg(o);
               const city = toLite(o.internships[0]).city;
-              return <li key={o.slug}><Link href={p.href} prefetch={false} data-key={[p.hue, p.seed, p.role, p.pay, p.loc, p.name].join("|")}><span>{o.name}</span><span className="nums">{city ? `${cityName(city)}, ` : ""}{o.count} open</span></Link></li>;
+              return <li key={o.slug}><Link href={p.href} prefetch={false} data-key={[p.hue, p.img, p.role, p.pay, p.loc, p.name].join("|")}><span>{o.name}</span><span className="nums">{city ? `${cityName(city)}, ` : ""}{o.count} open</span></Link></li>;
             })}</ul>
           </section>
         ))}

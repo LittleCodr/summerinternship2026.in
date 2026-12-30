@@ -4,9 +4,11 @@ import Explorer from "@/components/Explorer";
 import Directory, { type Group } from "@/components/home/Directory";
 import Fields, { type Field } from "@/components/home/Fields";
 import Stage from "@/components/home/Stage";
+import IndiaMap from "@/components/map/IndiaMap";
 import { ALL_LITE, byDeadline, LISTINGS, monthlyRupees } from "@/lib/catalog";
 import { cityName } from "@/lib/cities";
 import { HUBS, hubCount, median, rupees, tally } from "@/lib/hubs";
+import { mapData } from "@/lib/map";
 import { DOMAINS, domainHue } from "@/lib/listing";
 import { ORGS, toOrg } from "@/lib/orgs";
 import { RESOURCE_ARTICLES } from "@/lib/resources";
@@ -68,6 +70,7 @@ export default function Home() {
         ],
       })} />
       <Stage />
+      <IndiaMap data={mapData()} />
       <Explorer first={first} total={LISTINGS.length} leads={ALL_LITE.length - LISTINGS.length} size={Buffer.byteLength(JSON.stringify(ALL_LITE))} cities={cities} />
       <Fields fields={fieldData()} />
       <Directory groups={groups()} />

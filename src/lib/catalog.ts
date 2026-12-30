@@ -2,6 +2,8 @@
 import { ALL_INTERNSHIPS, DUPLICATE_OF, orgHref, type EnrichedInternship } from "./internships";
 import { cityOf } from "./cities";
 import type { Lite } from "./listing";
+import { photoFor } from "./photos";
+import { placesOf } from "./places";
 
 function tidyStipend(s: string): string {
   const t = (s || "").trim();
@@ -50,24 +52,28 @@ export function toLite(i: EnrichedInternship): Lite {
     !unpaid && (i.stipendValue > 0 || /\bpaid\b|provided|available|grant|honorarium|fellowship/i.test(i.stipend || "")) && "p",
     unpaid && "u",
   ].filter(Boolean).join("");
+  const city = i.normalizedWorkMode === "Remote" ? "" : cityOf(i.location);
   return {
     id: i.id,
     title: roleTitle(i.title, i.organization),
     org: i.isSearchLead ? "Several local employers" : i.organization.trim(),
     orgHref: i.isSearchLead ? "" : orgHref(i),
+    img: photoFor(i.isSearchLead ? "" : i.organization.trim(), city, i.id),
     loc: i.location,
-    city: i.normalizedWorkMode === "Remote" ? "" : cityOf(i.location),
+    city,
     cat: i.category,
     domain: i.domain,
     mode: i.normalizedWorkMode,
-    stipend: tidyStipend(i.stipend),
+    stipend: i.checkedAt ? i.stipend : tidyStipend(i.stipend),
     pay: monthlyRupees(i),
     dur: i.normalizedDuration.replace(/(\d)\s*-\s*(?=\d)/g, "$1–"),
     durB: i.durationBucket,
     elig: i.eligibility,
     deadline: i.deadline,
-    posted: i.datePosted || "",
+    posted: i.datePosted || i.checkedAt || "",
     flags,
+    at: (i.normalizedWorkMode !== "Remote" && placesOf(i.location, i.places).join(" ")) || undefined,
+    ok: i.checkedAt,
     apply: applyOf(i),
   };
 }

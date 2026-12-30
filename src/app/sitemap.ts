@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string, lastModified?: string) => ({ url: `${SITE_URL}${path}`, ...(lastModified ? { lastModified } : {}) });
   const data = DATA_UPDATED.slice(0, 10);
   return [
-    ...["", "/institutes", "/companies"].map((p) => url(p, data)),
+    ...["", "/internships-by-state", "/institutes", "/companies"].map((p) => url(p, data)),
     ...["/resources", "/about", "/contact", "/privacy", "/terms", "/disclaimer"].map((p) => url(p)),
     ...["accenture", "zerodha", "ather-energy", "zoho", "postman", "skyroot"].map((k) => url(`/${k}-winter-internships`, data)),
     ...HUBS.map((h) => url(`/${h.slug}`, changed(hubListings(h).map((x) => byId.get(x.id)!)))),

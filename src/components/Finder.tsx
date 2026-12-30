@@ -43,7 +43,7 @@ export default function Finder({ total, noun, children }: { total: number; noun:
         <input type="search" value={q} onChange={(e) => run(e.target.value)} placeholder={`Find one of ${total} ${noun}`} autoComplete="off" />
       </label>
       <p className="sr" role="status">{q ? `${n} ${noun} found` : ""}</p>
-      <PreviewArea render={(key) => { const [hue, seed, role, pay, loc, name] = key.split("|"); return <OrgPeek o={{ hue: +hue, seed, role, pay, loc, name, href: "", n: 0 }} />; }}>
+      <PreviewArea render={(key) => { const [hue, img, role, pay, loc, name] = key.split("|"); return <OrgPeek o={{ hue: +hue, img, role, pay, loc, name, href: "", n: 0 }} />; }}>
         <div ref={box}>{children}</div>
       </PreviewArea>
       {q && n === 0 && <p className={`${s.none} lead`}>No {noun} match “{q}”. Try a shorter name, or <button type="button" className="link" onClick={() => run("")}>show all {total}</button>.</p>}

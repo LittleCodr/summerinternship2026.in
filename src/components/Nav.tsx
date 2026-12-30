@@ -10,12 +10,14 @@ import { applyFilters, NO_FILTERS } from "@/lib/listing";
 import { useNow, useShelf } from "@/lib/shelf";
 import { track } from "@/lib/track";
 import Crystal from "./ui/Crystal";
+import { Thumb } from "./ui/Photo";
 import SkyButton from "./ui/SkyButton";
 import s from "./Nav.module.css";
 
 export type NavHub = { slug: string; name: string; count: number; group: string };
 
 const LINKS = [
+  ["/internships-by-state", "Map"],
   ["/institutes", "Institutes"],
   ["/companies", "Companies"],
   ["/remote-internships", "Remote"],
@@ -94,7 +96,7 @@ function SearchBox({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => 
           <div id={id} role="listbox" aria-label="Matching internships">
             {top.map((x, i) => (
               <Link key={x.id} id={`${id}-${i}`} role="option" aria-selected={i === at} href={`/internships/${x.id}`} prefetch={false} className={s.hit} data-active={i === at ? "" : undefined} onPointerMove={() => setAt(i)} onClick={close}>
-                <Crystal seed={x.id} width={6} />
+                <Thumb id={x.img} />
                 <span><b>{x.title}</b><small>{x.org}</small></span>
                 <small>{x.pay ? x.stipend.replace(" a month", "") : x.mode}</small>
               </Link>
@@ -139,6 +141,7 @@ export default function Nav({ hubs }: { hubs: NavHub[] }) {
               <nav className={s.big} aria-label="Main">
                 <Link href="/" onClick={close}>Home</Link>
                 <Link href="/#listings" onClick={close}>All internships</Link>
+                <Link href="/internships-by-state" onClick={close}>By state</Link>
                 <Link href="/institutes" onClick={close}>Institutes</Link>
                 <Link href="/companies" onClick={close}>Companies</Link>
                 <Link href="/resources" onClick={close}>Guides</Link>

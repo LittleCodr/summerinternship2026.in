@@ -27,7 +27,7 @@ export default function CompanyWinter({ k }: { k: WinterKey }) {
   const items = itemsFor(org);
   return (
     <ListPage
-      path={`/${k}-winter-internships`} h1={`${org} winter internships`} lead={summarise(items, "winter internships")} items={items} seed={`winter-${k}`} hue={domainHue(items[0].domain)}
+      path={`/${k}-winter-internships`} h1={`${org} winter internships`} lead={summarise(items, "winter internships")} items={items} img={items[0].img} hue={domainHue(items[0].domain)}
       crumbs={[{ name: "Home", href: "/" }, { name: "Companies", href: "/companies" }, { name: org, href }]}
       note={`${about} Confirm each opening on ${org}'s own careers page before you apply.`} noteTitle={`About ${org}`} showOrgs={false}
       related={[{ name: `Everything at ${org}`, href }, ...Object.entries(PAGES).filter(([o]) => o !== k).map(([o, p]) => ({ name: `${p.org} winter internships`, href: `/${o}-winter-internships` }))]}

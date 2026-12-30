@@ -1,14 +1,16 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { DOMAINS, formatDate, isDated, type Lite } from "@/lib/listing";
+import { closesInline, DOMAINS, formatDate, isDated, type Lite } from "@/lib/listing";
 import { median, rupees, tally } from "@/lib/hubs";
+import { photo } from "@/lib/photos";
 import { jsonLd, SITE_URL } from "@/lib/site";
 import { cardStyles, Row } from "./Card";
-import Crystal from "./ui/Crystal";
+import Photo from "./ui/Photo";
+import PhotoCredit from "./PhotoCredit";
 import s from "./ListPage.module.css";
 
 type Crumb = { name: string; href: string };
-/** Rows with a flake and a save button for the first part, then a light list, so big pages stay quick. */
+/** Rows with a photo and a save button for the first part, then a light list, so big pages stay quick. */
 const RICH_ROWS = 36;
 
 const join = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
@@ -25,8 +27,8 @@ export function summarise(items: Lite[], subject: string): string {
   return out.join(" ");
 }
 
-export default function ListPage({ path, h1, lead, items, hue, seed, crumbs, note, noteTitle = "Good to know", related, relatedTitle = "Keep looking", showOrgs = true, children }: {
-  path: string; h1: string; lead: string; items: Lite[]; hue: number; seed: string; crumbs: Crumb[]; note?: ReactNode; noteTitle?: string;
+export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note, noteTitle = "Good to know", related, relatedTitle = "Keep looking", showOrgs = true, children }: {
+  path: string; h1: string; lead: string; items: Lite[]; hue: number; img: string; crumbs: Crumb[]; note?: ReactNode; noteTitle?: string;
   related: Crumb[]; relatedTitle?: string; showOrgs?: boolean; children?: ReactNode;
 }) {
   const orgs = tally(items, (x) => x.orgHref).slice(0, 8).map(([href, n]) => ({ href, n, name: items.find((x) => x.orgHref === href)!.org }));
@@ -43,11 +45,12 @@ export default function ListPage({ path, h1, lead, items, hue, seed, crumbs, not
         ],
       })} />
       <header className={s.head}>
-        <Crystal seed={seed} width={2.4} />
+        <Photo id={img} alt={photo(img).what} wide />
         <nav aria-label="Breadcrumb" className={s.crumbs}><ol>{crumbs.map((c) => <li key={c.href}><Link href={c.href} prefetch={false}>{c.name}</Link></li>)}</ol></nav>
         <h1>{h1}</h1>
         <p className="nums">{lead}</p>
       </header>
+      <PhotoCredit id={img} />
       <div className={s.cols}>
         <div className={s.list}>
           {children}
@@ -56,7 +59,7 @@ export default function ListPage({ path, h1, lead, items, hue, seed, crumbs, not
           {rest.length > 0 && (
             <section className={s.rest}>
               <h2 className="sub">{rest.length} more</h2>
-              <ul>{rest.map((x) => <li key={x.id}><Link href={`/internships/${x.id}`} prefetch={false}>{x.title}</Link><span className="nums">{x.org}, {isDated(x.deadline) ? `closes ${formatDate(x.deadline)}` : "open until filled"}</span></li>)}</ul>
+              <ul>{rest.map((x) => <li key={x.id}><Link href={`/internships/${x.id}`} prefetch={false}>{x.title}</Link><span className="nums">{x.org}, {closesInline(x.deadline)}</span></li>)}</ul>
             </section>
           )}
         </div>

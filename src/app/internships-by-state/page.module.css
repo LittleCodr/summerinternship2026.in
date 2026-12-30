@@ -1,0 +1,10 @@
+.list { padding-block: clamp(72px, 11vh, 130px); }
+.list > p { margin-top: 12px; }
+.grid { columns: 3 320px; column-gap: clamp(28px, 4vw, 64px); margin-top: clamp(32px, 5vh, 56px); }
+.grid article { break-inside: avoid; padding-bottom: 34px; }
+.grid h3 a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.grid li { padding: 9px 0; border-bottom: 1px solid var(--line); line-height: 1.32; }
+.grid li a { font-weight: 560; }
+.grid li a:hover { color: var(--link); }
+.grid li span { display: block; font-size: 0.94rem; color: var(--muted); }
+.none { max-width: 60ch; color: var(--muted); }

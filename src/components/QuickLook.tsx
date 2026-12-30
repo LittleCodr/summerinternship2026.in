@@ -8,7 +8,7 @@ import { applyUrl, domainHue, formatDate, type Block, type Lite } from "@/lib/li
 import { closeQuick } from "@/lib/quick";
 import { track } from "@/lib/track";
 import ApplyButton from "./ui/ApplyButton";
-import Crystal from "./ui/Crystal";
+import Photo from "./ui/Photo";
 import SaveButton from "./ui/SaveButton";
 import ui from "./ui/ui.module.css";
 import s from "./QuickLook.module.css";
@@ -60,7 +60,7 @@ export default function QuickLook({ x, from }: { x: Lite; from: Element | null }
       onClick={(e) => { if (e.target === ref.current) close(); }}
     >
       <button type="button" className={s.close} onClick={close} aria-label="Close quick look"><X className="icon" strokeWidth={2.4} /></button>
-      <div className={s.art}><Crystal seed={x.id} width={2.4} /><p>{x.org}</p></div>
+      <div className={s.art}><Photo id={x.img} /><p>{x.org}</p></div>
       <div className={s.side}>
         <div className={s.scroll} tabIndex={0} role="region" aria-label="Details">
           <h2 id="ql-title">{x.title}</h2>
@@ -69,6 +69,8 @@ export default function QuickLook({ x, from }: { x: Lite; from: Element | null }
             <div><dt>Closes</dt><dd>{formatDate(x.deadline, true)}</dd></div>
             <div><dt>Where</dt><dd>{x.loc}</dd></div>
             <div><dt>How long</dt><dd>{x.dur}</dd></div>
+            <div><dt>Open to</dt><dd>{x.elig === "All / Open" ? "All students" : `${x.elig}s`}</dd></div>
+            {x.posted && <div><dt>Posted</dt><dd>{formatDate(x.posted, true)}</dd></div>}
           </dl>
           <div className={s.text} aria-busy={body === null}>
             {body === null ? (

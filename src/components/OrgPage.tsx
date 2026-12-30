@@ -29,7 +29,7 @@ export default function OrgPage({ o, dir }: { o: OrganizationSummary; dir: "inst
   const related = HUBS.filter((h) => items.some(h.test)).slice(0, 8).map((h) => ({ name: h.h1, href: `/${h.slug}` }));
   return (
     <ListPage
-      path={`/${dir}/${o.slug}`} h1={o.name} lead={summarise(items, "internships")} items={items} seed={x.id} hue={domainHue(x.domain)}
+      path={`/${dir}/${o.slug}`} h1={o.name} lead={summarise(items, "internships")} items={items} img={x.img} hue={domainHue(x.domain)}
       crumbs={[{ name: "Home", href: "/" }, { name: dir === "institutes" ? "Institutes" : "Companies", href: `/${dir}` }]}
       note={facts} noteTitle="At a glance" showOrgs={false} related={related}
     />

@@ -1,10 +1,6 @@
 .page { padding-top: 84px; }
-.plate { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 72px; min-height: min(56dvh, 480px); padding: clamp(20px, 3.4vw, 48px); border-radius: 40px; background: oklch(0.905 0.06 var(--h)); color: oklch(0.29 0.075 var(--h)); }
-:root[data-theme="dark"] .plate { background: oklch(0.33 0.065 var(--h)); color: oklch(0.955 0.025 var(--h)); }
-.flake { position: absolute; z-index: -1; top: 50%; right: -4%; width: min(640px, 62%); translate: 0 -50%; color: oklch(0.44 0.11 var(--h) / 0.85); }
-:root[data-theme="dark"] .flake { color: oklch(0.82 0.09 var(--h) / 0.75); }
-.flake svg { display: block; width: 100%; animation: turn 160s linear infinite; }
-@keyframes turn { to { rotate: 360deg; } }
+.plate { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 72px; min-height: min(56dvh, 480px); padding: clamp(20px, 3.4vw, 48px); border-radius: 40px; --plate: oklch(0.905 0.06 var(--h)); background: var(--plate); color: oklch(0.29 0.075 var(--h)); }
+:root[data-theme="dark"] .plate { --plate: oklch(0.31 0.062 var(--h)); color: oklch(0.955 0.025 var(--h)); }
 .crumbs ol { display: flex; flex-wrap: wrap; font-weight: 530; }
 .crumbs li + li::before { content: "/"; margin: 0 0.55em; opacity: 0.55; }
 .crumbs a { display: inline-block; padding-block: 4px; }
@@ -34,7 +30,6 @@
 @media (max-width: 940px) {
   .page { padding-top: 76px; }
   .plate { border-radius: 30px; min-height: 340px; margin-inline: calc(8px - var(--gutter)); }
-  .flake { width: 88%; right: -34%; opacity: 0.55; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; grid-row: 1; padding: 20px; border-radius: 26px; }
 }

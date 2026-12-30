@@ -5,15 +5,17 @@ import { ViewTransition, type CSSProperties } from "react";
 import { cardStyles, Row } from "@/components/Card";
 import Closes from "@/components/Closes";
 import { AddToCalendar, ApplyBar, RecordView, Share, StatusPicker } from "@/components/ListingTools";
+import PhotoCredit from "@/components/PhotoCredit";
 import Rich from "@/components/Rich";
 import ApplyButton from "@/components/ui/ApplyButton";
-import Crystal from "@/components/ui/Crystal";
+import Photo from "@/components/ui/Photo";
 import SaveButton from "@/components/ui/SaveButton";
 import { byDeadline, LISTINGS, monthlyRupees, toLite } from "@/lib/catalog";
 import { cityName } from "@/lib/cities";
 import { HUBS, median, rupees } from "@/lib/hubs";
 import { ALL_INTERNSHIPS, DUPLICATE_OF, getRelatedInternships, type EnrichedInternship } from "@/lib/internships";
-import { applyUrl, DOMAINS, domainHue, formatDate, isDated, type Lite } from "@/lib/listing";
+import { applyUrl, closesLabel, DOMAINS, domainHue, formatDate, isDated, type Lite } from "@/lib/listing";
+import { photo } from "@/lib/photos";
 import { jsonLd, pageMeta, SITE_URL } from "@/lib/site";
 import s from "./page.module.css";
 
@@ -34,15 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = item.isSearchLead ? `${x.title}, ${x.loc}` : named(x);
   // Same role in two cities: the city is what tells the pages apart.
   const twin = !item.isSearchLead && LISTINGS.some((y) => y.id !== id && y.orgHref === x.orgHref && y.title === x.title);
-  const tail = twin ? `, ${x.city ? cityName(x.city) : x.loc}` : [": Stipend, Eligibility, Deadline", ": Stipend & Deadline", " 2026–27"].find((t) => (base + t).length <= 62) || "";
-  const description = `${named(x)}, ${x.loc}. ${x.stipend}, ${x.dur.toLowerCase()}, ${isDated(x.deadline) ? `apply by ${formatDate(x.deadline, true)}` : "open until filled"}. See who can apply, what you'll do and how to apply.`;
+  const tail = twin ? `, ${x.city && x.loc.includes(",") ? cityName(x.city) : x.loc}` : [": Stipend, Eligibility, Deadline", ": Stipend & Deadline", " 2026–27"].find((t) => (base + t).length <= 62) || "";
+  const description = `${named(x)}, ${x.loc}. ${x.stipend}, ${x.dur.toLowerCase()}, ${isDated(x.deadline) ? `apply by ${formatDate(x.deadline, true)}` : closesLabel(x.deadline, null).replace(/^./, (c) => c.toLowerCase())}. See who can apply, what you'll do and how to apply.`;
   return pageMeta({ title: base + tail, description, path: `/internships/${id}`, type: "article", noindex: item.isSearchLead });
 }
 
 /** JobPosting for Google Jobs. Only facts that are in the data: no invented logo, and no directApply, since applying happens elsewhere. */
 function jobPosting(item: EnrichedInternship, x: Lite) {
   const today = new Date().toISOString().slice(0, 10);
-  if (item.isSearchLead || !item.datePosted || Number.isNaN(Date.parse(item.datePosted))) return null;
+  if (item.isSearchLead || item.fee || !item.datePosted || Number.isNaN(Date.parse(item.datePosted))) return null;
   if (isDated(item.deadline) && item.deadline.slice(0, 10) < today) return null;
   const esc = (t: string) => t.replace(/\*\*/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const description = (item.contentBlocks || []).map((b) =>
@@ -117,7 +119,7 @@ export default async function InternshipPage({ params }: Props) {
       <RecordView id={id} />
 
       <header className={s.plate}>
-        <div className={s.flake}><ViewTransition name={`flake-${id}`} default="none" share="auto"><Crystal seed={id} width={2.2} /></ViewTransition></div>
+        <ViewTransition name={`photo-${id}`} default="none" share="auto"><Photo id={x.img} alt={photo(x.img).what} wide /></ViewTransition>
         <nav aria-label="Breadcrumb" className={s.crumbs}>
           <ol>{crumbs.map((c) => <li key={c.href}><Link href={c.href} prefetch={false}>{c.name}</Link></li>)}</ol>
         </nav>
@@ -126,6 +128,7 @@ export default async function InternshipPage({ params }: Props) {
           <p className={s.org}>{lead ? x.org : <Link href={x.orgHref}>{x.org}</Link>}<span>{x.loc}</span></p>
         </div>
       </header>
+      <PhotoCredit id={x.img} />
 
       <div className={s.cols}>
         <div className={s.main}>
@@ -143,7 +146,9 @@ export default async function InternshipPage({ params }: Props) {
             {!lead && (
               <section>
                 <h2>Before you apply</h2>
-                <p>The Apply button opens this listing on InternshipsHub, where the steps to reach {x.org} are. Check the dates and stipend against {x.org}&apos;s own site, because they can change after a listing goes up. No genuine internship asks you to pay to join.</p>
+                {item.checkedAt ? <p>
+                  We read these details on {x.org}&apos;s own website on {formatDate(item.checkedAt, true)}. The Apply button opens this listing on InternshipsHub, which links to the official page. {item.fee ? "This one charges a fee. Pay it only through the official website, and only once you have checked the amount there." : "Dates and terms can change, so read the official page before you send anything."}
+                </p> : <p>The Apply button opens this listing on InternshipsHub, where the steps to reach {x.org} are. Check the dates and stipend against {x.org}&apos;s own site, because they can change after a listing goes up. No genuine internship asks you to pay to join.</p>}
               </section>
             )}
           </div>
@@ -152,12 +157,13 @@ export default async function InternshipPage({ params }: Props) {
         <aside className={s.side} aria-label="Key facts and actions">
           <p className={`${s.pay} nums`}>{x.stipend}</p>
           <dl className="nums">
-            <div><dt>Apply by</dt><dd>{formatDate(x.deadline, true)} <Closes deadline={x.deadline} className={s.closes} /></dd></div>
+            <div><dt>Apply by</dt><dd>{formatDate(x.deadline, true)} {isDated(x.deadline) && <Closes deadline={x.deadline} className={s.closes} />}</dd></div>
             <div><dt>Length</dt><dd>{x.dur}</dd></div>
             <div><dt>Work mode</dt><dd>{x.mode}</dd></div>
             <div><dt>Open to</dt><dd>{x.elig === "All / Open" ? "All students" : `${x.elig}s`}</dd></div>
             <div><dt>Field</dt><dd>{DOMAINS.find((d) => d.key === x.domain)?.short || x.domain}</dd></div>
-            {x.posted && <div><dt>Posted</dt><dd>{formatDate(x.posted, true)}</dd></div>}
+            {item.datePosted && <div><dt>Posted</dt><dd>{formatDate(item.datePosted, true)}</dd></div>}
+            {item.checkedAt && <div><dt>Checked</dt><dd>{formatDate(item.checkedAt, true)}</dd></div>}
           </dl>
           <div className={s.go}>{apply}<SaveButton id={id} title={x.title} /></div>
           <div className={s.tools}>

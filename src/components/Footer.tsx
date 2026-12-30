@@ -29,7 +29,7 @@ export default function Footer() {
           <nav aria-label="Site">
             <h2>Site</h2>
             <ul>
-              {[["/#listings", "All internships"], ["/institutes", "Institutes"], ["/companies", "Companies"], ["/resources", "Guides"], ["/saved", "Saved"], ["/about", "About"], ["/contact", "Contact"]].map(([href, t]) => (
+              {[["/#listings", "All internships"], ["/internships-by-state", "By state"], ["/institutes", "Institutes"], ["/companies", "Companies"], ["/resources", "Guides"], ["/saved", "Saved"], ["/about", "About"], ["/contact", "Contact"]].map(([href, t]) => (
                 <li key={href}><Link href={href} prefetch={false}>{t}</Link></li>
               ))}
             </ul>
@@ -41,6 +41,7 @@ export default function Footer() {
             <Link href="/privacy" prefetch={false}>Privacy</Link>
             <Link href="/terms" prefetch={false}>Terms</Link>
             <Link href="/disclaimer" prefetch={false}>Disclaimer</Link>
+            <Link href="/photo-credits" prefetch={false}>Photo credits</Link>
           </div>
         </div>
       </div>
