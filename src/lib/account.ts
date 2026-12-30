@@ -3,7 +3,7 @@
 /** The signed-in person, their synced list and their email reminders. The account is shared with InternshipsHub. */
 import { useSyncExternalStore } from "react";
 import type { User } from "firebase/auth";
-import { fromShelf, merge, readCloud, same, toShelf, type Cloud } from "./merge";
+import { codeOf, fromShelf, merge, readCloud, same, toShelf, type Cloud } from "./merge";
 import { forgetShelf, readShelf, setProfile, subscribeShelf, toast, writeShelf } from "./shelf";
 import { track } from "./track";
 
@@ -12,10 +12,13 @@ export type Account = {
   /** "unknown" until this browser has been checked */
   state: "unknown" | "out" | "in";
   user: { uid: string; email: string; name: string; verified: boolean } | null;
-  sync: "busy" | "done" | "failed";
+  /** "later": today's limit is used up, so changes stay on this device until tomorrow */
+  sync: "busy" | "done" | "failed" | "later";
   reminders: Record<string, Reminder> | null;
+  /** Gets the weekly email of new matches */
+  alerts: boolean;
 };
-const START: Account = { state: "unknown", user: null, sync: "busy", reminders: null };
+const START: Account = { state: "unknown", user: null, sync: "busy", reminders: null, alerts: false };
 const KNOWN = "wi_signed_in";
 const API = process.env.NEXT_PUBLIC_ACCOUNT_TEST ? "http://127.0.0.1:8787" : "";
 export const DEFAULT_DAYS = [7, 1];
@@ -47,7 +50,7 @@ export function startAccount(): Promise<void> {
       signedInBefore = true;
       me = user;
       known(Boolean(user));
-      if (!user) { set({ state: "out", user: null, reminders: null }); return ready(); }
+      if (!user) { set({ state: "out", user: null, reminders: null, alerts: false }); return ready(); }
       set({ state: "in", user: { uid: user.uid, email: user.email || "", name: user.displayName || "", verified: user.emailVerified || (account.user?.uid === user.uid && account.user.verified) } });
       ready();
       if (changed) begin(user.uid);
@@ -61,8 +64,14 @@ export function wakeAccount() {
 }
 
 /* Keeping the list in step */
+/** Changes made close together go up as one write */
+const WAIT = 15000;
+/** Moving between pages within this time doesn't read the account again */
+const FRESH = 120000, PULLED = "wi_pulled";
+const pending = () => codeOf(fromShelf(readShelf())) !== readShelf().synced;
+const lastPull = () => { try { return Number(localStorage.getItem(PULLED)) || 0; } catch { return 0; } };
 let timer: ReturnType<typeof setTimeout> | undefined;
-let running: Promise<void> | null = null, again = false, quiet = false, watching = false, pulled = 0;
+let running: Promise<void> | null = null, again = false, quiet = false, watching = false;
 let before: { saved: Set<string>; done: Set<string> } | null = null;
 const snapshot = () => { const s = readShelf(); return { saved: new Set(s.savedIds), done: new Set(Object.entries(s.appliedMap).filter(([, v]) => v !== "Saved").map(([k]) => k)) }; };
 
@@ -71,20 +80,23 @@ function begin(uid: string) {
   // Someone else's list was left here, for example when their sign-in ran out. It is safe in their account.
   if (owner && owner !== uid) forgetShelf();
   before = null;
-  sync().then(() => { before = snapshot(); }).catch(() => {});
+  if (owner === uid && !pending() && Date.now() - lastPull() < FRESH) { before = snapshot(); set({ sync: "done" }); }
+  else sync().then(() => { before = snapshot(); }).catch(() => {});
   loadReminders();
   if (watching) return;
   watching = true;
   subscribeShelf(() => {
     if (quiet || !me) return;
     autoRemind();
+    if (!pending()) return; // They only looked at a page
+    if (account.sync === "done") set({ sync: "busy" });
     clearTimeout(timer);
-    timer = setTimeout(() => sync().catch(() => {}), 1200);
+    timer = setTimeout(() => sync().catch(() => {}), WAIT);
   });
   document.addEventListener("visibilitychange", () => {
     if (!me) return;
     if (document.visibilityState === "hidden") { if (timer) { clearTimeout(timer); timer = undefined; sync().catch(() => {}); } }
-    else if (Date.now() - pulled > 30000) sync().catch(() => {});
+    else if (Date.now() - lastPull() > FRESH) sync().catch(() => {});
   });
   addEventListener("online", () => { if (me) sync().catch(() => {}); });
 }
@@ -102,15 +114,18 @@ export function sync(): Promise<void> {
     try {
       do {
         again = false;
-        const merged = await exchange(uid);
+        const { merged, held } = await exchange(uid);
         if (me?.uid !== uid) return;
         // Something may have been saved while we waited, so merge once more with what is here now
         const now = merge(fromShelf(readShelf()), merged);
         if (!same(now, fromShelf(readShelf())) || readShelf().owner !== uid) quietly(() => writeShelf((s) => ({ ...toShelf(now, s), owner: uid })));
-        if (!same(now, merged)) again = true;
+        if (held) { before = snapshot(); return set({ sync: "later" }); }
+        const code = codeOf(merged);
+        if (readShelf().synced !== code) quietly(() => writeShelf((s) => ({ ...s, synced: code })));
+        if (codeOf(now) !== code) again = true;
         before = snapshot();
       } while (again);
-      pulled = Date.now();
+      try { localStorage.setItem(PULLED, String(Date.now())); } catch { /* storage blocked */ }
       set({ sync: "done" });
     } catch (e) {
       console.warn("Your list didn't sync:", e);
@@ -122,9 +137,10 @@ export function sync(): Promise<void> {
 }
 
 /** Reads the account's copy, merges this browser's into it and writes the result back, all as one step. */
-async function exchange(uid: string): Promise<Cloud> {
+async function exchange(uid: string): Promise<{ merged: Cloud; held?: boolean }> {
   const { db, doc, runTransaction } = await load();
   const ref = doc(db, "users", uid);
+  let allowed: boolean | undefined;
   return runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     const theirs = readCloud(snap.data()?.winter), wiped = Number(snap.data()?.winter?.wiped) || 0;
@@ -133,10 +149,13 @@ async function exchange(uid: string): Promise<Cloud> {
     const merged = merge(fromShelf(readShelf()), theirs);
     const record = snap.exists() ? {} : newRecord();
     // An empty list on an account that has none yet needs no write
-    if (snap.exists() && same(merged, theirs)) return merged;
+    if (snap.exists() && codeOf(merged) === codeOf(theirs)) return { merged };
+    // Asked once, even if the transaction has to start again
+    allowed ??= (await call<{ ok: boolean }>("/api/reminders", { action: "write" })).ok;
+    if (!allowed) return { merged, held: true };
     const data = { ...record, winter: { ...merged, wiped } };
     tx.set(ref, data, { mergeFields: Object.keys(data) });
-    return merged;
+    return { merged };
   });
 }
 
@@ -199,7 +218,7 @@ export async function signInGoogle() {
   track("login", { method: "google" });
 }
 export async function signOutHere(evenIfUnsynced = false) {
-  if (!evenIfUnsynced) await sync();
+  if (!evenIfUnsynced && pending()) { await sync(); if (account.sync === "later") throw new Error("held"); }
   const f = await load();
   await f.signOut(f.auth);
   forgetShelf();
@@ -229,15 +248,17 @@ export async function sendReset(email: string) {
 }
 
 /* Reminders */
-type Reply = { items?: Record<string, Reminder>; confirmed?: boolean; skipped?: string[] };
+type Reply = { items?: Record<string, Reminder>; confirmed?: boolean; alerts?: boolean; skipped?: string[] };
 const remind = async (body: Record<string, unknown>) => {
   const uid = me?.uid;
   const r = await call<Reply>("/api/reminders", body);
-  if (uid && me?.uid === uid && account.user) set({ ...(r.items ? { reminders: r.items } : {}), user: { ...account.user, verified: account.user.verified || Boolean(r.confirmed) } });
+  if (uid && me?.uid === uid && account.user) set({ ...(r.items ? { reminders: r.items } : {}), ...(r.alerts === undefined ? {} : { alerts: r.alerts }), user: { ...account.user, verified: account.user.verified || Boolean(r.confirmed) } });
   return r;
 };
 export const loadReminders = () => remind({ action: "list" }).catch(() => {});
 export const setReminder = (ids: string[], days: number[]) => remind({ action: "set", ids, days, name: readShelf().profile?.name || me?.displayName || "" });
+/** The weekly email. Send it again when the field or city changes. */
+export const setAlerts = (on: boolean) => { const p = readShelf().profile; return remind({ action: "alerts", on, field: p?.field || "", city: p?.city || "" }); };
 export const removeReminder = (ids: string[]) => remind({ action: "remove", ids });
 
 /** Saving sets a reminder for people who asked for that. Applying, or taking a listing off the list, ends it. */

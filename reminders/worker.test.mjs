@@ -2,22 +2,23 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { shardOf } from "../src/lib/shard.mjs";
 import { fakeDb, signer } from "./fake.mjs";
-import { addDays, BATCH, handle, indianDate, MAX_REMINDERS, nextSend, sendDue } from "./worker.ts";
+import { addDays, BATCH, handle, indianDate, MAX_REMINDERS, nextSend, sendDue, sendMatches, WEEKLY_MAIL_A_DAY, WRITES_A_DAY, WRITES_EACH } from "./worker.ts";
 
 const { jwk, token } = await signer();
 const SITE = "https://summerinternship2026.in", at = (d) => Date.parse(`${d}T03:00:00Z`), NOW = at("2027-01-08");
-let env, mail, listings, brevoDown;
+let env, mail, listings, brevoDown, match;
 const reply = (b, status = 200) => new Response(JSON.stringify(b), { status });
 globalThis.fetch = async (input, init) => {
   const url = new URL(String(input));
   if (url.host === "www.googleapis.com") return reply({ keys: [jwk] });
   if (url.host === "api.brevo.com") { if (brevoDown) return reply({ message: "down" }, 500); assert.equal(init.headers["api-key"], "test"); mail.push(JSON.parse(init.body)); return reply({}, 201); }
   assert.equal(url.host, "summerinternship2026-in.pages.dev");
+  if (url.pathname === "/match.json") return reply(match);
   const n = Number(/(\d+)\.json/.exec(url.pathname)[1]);
   return reply(Object.fromEntries(Object.entries(listings).filter(([id]) => shardOf(id) === n)));
 };
 beforeEach(() => {
-  env = { DB: fakeDb(), BREVO_API_KEY: "test" }; mail = []; brevoDown = false;
+  match = [{ id: "old", t: "Old one", o: "O", d: "Law", c: "pune", r: 0, by: "Rolling" }]; env = { DB: fakeDb(), BREVO_API_KEY: "test" }; mail = []; brevoDown = false;
   listings = { isro: { t: "ISRO <Winter>", o: "ISRO", by: "2027-01-15" }, drdo: { t: "DRDO lab", o: "DRDO", by: "2027-01-09" }, open: { t: "Open", o: "X", by: "Rolling" } };
 });
 const ask = async (body, claims, { origin = SITE, auth, now = NOW } = {}) => {
@@ -154,4 +155,51 @@ test("the stop link asks first, needs its key, and works from mail apps", async 
   assert.equal((await visit(link, "POST")).status, 200);
   assert.equal(rows().length, 0);
   assert.equal((await visit(`${SITE}/api/reminders/stop?u=u1&k=x`)).status, 400);
+});
+test("the write limit holds for everyone together and for each person", async () => {
+  const write = (claims, now) => ask({ action: "write" }, claims, { now }).then((r) => r.ok);
+  for (let i = 0; i < WRITES_EACH; i++) assert.equal(await write(), true);
+  assert.equal(await write(), false);
+  assert.equal(await write({ sub: "u2" }), true);
+  env.DB.raw.prepare("UPDATE usage SET n = ? WHERE what = 'writes'").run(WRITES_A_DAY - 3);
+  const got = await Promise.all(["a", "b", "c", "d", "e"].map((sub) => write({ sub })));
+  assert.equal(got.filter(Boolean).length, 3);
+  assert.equal(await write({ sub: "f" }, NOW + 864e5), true);
+});
+test("the weekly email holds only new matches, once, and stops from its own link", async () => {
+  const add = (id, d, c, more) => match.push({ id, t: `Role ${id}`, o: "Org", d, c, r: 0, by: "2027-03-01", ...more });
+  assert.equal((await ask({ action: "alerts", on: true })).status, 400);
+  await sendMatches(env, at("2027-01-07")); // the first run: everything counts as old
+  assert.equal((await ask({ action: "alerts", on: true, field: "Law", city: "pune" })).alerts, true);
+  await sendMatches(env, at("2027-01-08"));
+  add("near", "Law", "pune"); add("remote", "Law", "delhi", { r: 1 }); add("far", "Law", "delhi"); add("other", "Data", "pune"); add("shut", "Law", "pune", { by: "2027-01-10" });
+  await sendMatches(env, at("2027-01-09"));
+  assert.equal(mail.length, 0);
+  await sendMatches(env, at("2027-01-15")); await sendMatches(env, at("2027-01-15"));
+  assert.equal(mail.length, 1);
+  assert.equal(mail[0].subject, "2 new internships for you");
+  assert.ok(/Role near[^]*Role remote/.test(mail[0].htmlContent) && !/Role (far|other|shut)|Old one/.test(mail[0].htmlContent));
+  await sendMatches(env, at("2027-01-22"));
+  assert.equal(mail.length, 1); // nothing new, so no email
+  add("later", "Law", "pune");
+  await sendMatches(env, at("2027-01-29"));
+  assert.equal(mail[1].subject, "New for you: Role later");
+  await set(["isro"], [1]);
+  assert.match((await visit(linkIn(mail[1], "stop"))).text, /weekly/);
+  await visit(linkIn(mail[1], "stop"), "POST");
+  assert.equal((await ask({ action: "list" })).alerts, false);
+  assert.equal(rows().length, 1); // reminders stay
+});
+test("weekly emails leave room for reminders, and a failed one is tried the next day", async () => {
+  await sendMatches(env, at("2027-01-07"));
+  await ask({ action: "alerts", on: true, city: "pune" });
+  match.push({ id: "n1", t: "New one", o: "O", d: "Law", c: "pune", r: 0, by: "Rolling" });
+  env.DB.raw.prepare("INSERT INTO usage VALUES ('2027-01-15', 'weekly', ?)").run(WEEKLY_MAIL_A_DAY);
+  await sendMatches(env, at("2027-01-15"));
+  assert.equal(mail.length, 0);
+  brevoDown = true;
+  assert.equal((await sendMatches(env, at("2027-01-16"))).failed, 1);
+  brevoDown = false;
+  await sendMatches(env, at("2027-01-17"));
+  assert.equal(mail.length, 1);
 });

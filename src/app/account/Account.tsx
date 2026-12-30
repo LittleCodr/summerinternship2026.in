@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Confirm, SignIn } from "@/components/Sheet";
-import Closes from "@/components/Closes";
 import { HoldButton, Toggle } from "@/components/ui/controls";
-import SaveButton from "@/components/ui/SaveButton";
+import Matches from "@/components/Matches";
 import ui from "@/components/ui/ui.module.css";
-import { DEFAULT_DAYS, deleteMyData, explain, openSheet, removeReminder, setReminder, signOutHere, startAccount, sync, useAccount } from "@/lib/account";
+import { DEFAULT_DAYS, deleteMyData, explain, openSheet, removeReminder, setAlerts, setReminder, signOutHere, startAccount, sync, useAccount } from "@/lib/account";
 import { loadAll, useAll } from "@/lib/catalog-client";
-import { daysLeft, DOMAINS, formatDate, has, isDated } from "@/lib/listing";
+import { daysLeft, DOMAINS, formatDate, isDated } from "@/lib/listing";
 import { readShelf, setProfile, toast, useNow, useShelf } from "@/lib/shelf";
 import p from "../pages.module.css";
 import s from "./account.module.css";
@@ -51,12 +50,13 @@ export default function Account({ cities }: { cities: { key: string; name: strin
         <button type="button" className="btn btn-line btn-sm" onClick={() => leave().catch((e) => toast(explain(e) || ""))}>Sign out</button>
       </div>
       <p className={s.sync} role="status">
-        {status === "busy" ? "Syncing your list…" : status === "done" ? "Your list is synced." : <>Your list didn&apos;t sync. <button type="button" className="link" onClick={() => sync().catch(() => {})}>Try again</button></>}
+        {status === "busy" ? "Syncing your list…" : status === "done" ? "Your list is synced." : status === "later" ? "Your latest changes are saved on this device and will reach your account tomorrow." : <>Your list didn&apos;t sync. <button type="button" className="link" onClick={() => sync().catch(() => {})}>Try again</button></>}
       </p>
       <div className={p.two}>
         <div>
           <Reminders reminders={reminders} verified={user.verified} />
-          <Matches />
+          <Matches title="Matches for you" />
+          <Weekly verified={user.verified} />
         </div>
         <ProfileForm cities={cities} name={user.name} />
       </div>
@@ -106,29 +106,20 @@ function Reminders({ reminders, verified }: { reminders: ReturnType<typeof useAc
   );
 }
 
-function Matches() {
-  const { profile, savedIds } = useShelf();
-  const all = useAll(), now = useNow();
-  const field = profile?.field, city = profile?.city;
-  useEffect(() => { if (field || city) loadAll().catch(() => {}); }, [field, city]);
-  const list = useMemo(() => {
-    if (!all || now === null || !(field || city)) return [];
-    const score = (x: (typeof all)[number]) => (field && x.domain === field ? 2 : 0) + (city && x.city === city ? 2 : 0) + (city && x.mode === "Remote" ? 1 : 0) + (x.ok ? 1 : 0);
-    const need = (field ? 2 : 0) + (city ? 1 : 0);
-    return all.filter((x) => !has(x, "l") && !savedIds.includes(x.id) && (daysLeft(x.deadline, now) ?? 99) >= 0 && (!field || x.domain === field) && score(x) >= need && (!city || x.city === city || x.mode === "Remote"))
-      .sort((a, b) => score(b) - score(a) || (isDated(a.deadline) ? a.deadline : "9999").localeCompare(isDated(b.deadline) ? b.deadline : "9999")).slice(0, 6);
-  }, [all, now, field, city, savedIds]);
-  if (!(field || city)) return null;
+function Weekly({ verified }: { verified: boolean }) {
+  const { alerts } = useAccount();
+  const { profile } = useShelf();
+  const [busy, setBusy] = useState(false);
+  if (!verified) return null;
+  if (!profile?.field && !profile?.city) return <p className={p.fine}>Choose a field or city in your profile to see matches here, and to get new ones by email.</p>;
   return (
-    <section className={p.stack}>
-      <h2 className="title">Matches for you</h2>
-      {!all ? <p className={p.fine}>Finding matches…</p> : !list.length ? <p className={p.fine}>Nothing open matches both right now. Try another field or city.</p> : list.map((x) => (
-        <div key={x.id} className={p.savedRow}>
-          <div><h3><Link href={`/internships/${x.id}`}>{x.title}</Link></h3><p>{x.org}, {x.loc}</p><p className="nums"><b>{x.stipend}</b>, <Closes deadline={x.deadline} /></p></div>
-          <SaveButton id={x.id} title={x.title} />
-        </div>
-      ))}
-    </section>
+    <div className={s.gap}>
+      <Toggle on={alerts} onChange={(on) => {
+        if (busy) return;
+        setBusy(true);
+        setAlerts(on).then(() => toast(on ? "We'll email you when new ones match, at most once a week" : "Weekly email turned off"), (e) => toast(explain(e) || "")).finally(() => setBusy(false));
+      }}>Email me new matches, at most once a week</Toggle>
+    </div>
   );
 }
 
@@ -140,11 +131,14 @@ function ProfileForm(props: { cities: { key: string; name: string }[]; name: str
 
 function Profile({ cities, name }: { cities: { key: string; name: string }[]; name: string }) {
   const profile = useShelf().profile || {};
+  const { alerts } = useAccount();
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget), text = (k: string) => String(f.get(k) || "").trim();
     setProfile({ name: text("name"), college: text("college"), level: text("level"), field: text("field"), city: text("city") });
     toast("Profile saved");
+    // The weekly email follows the new field and city
+    if (alerts) setAlerts(Boolean(text("field") || text("city"))).catch((e) => toast(explain(e) || ""));
   };
   return (
     <form className={`${p.panel} ${p.form}`} onSubmit={save}>

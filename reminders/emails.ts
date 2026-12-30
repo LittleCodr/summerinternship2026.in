@@ -37,6 +37,25 @@ export function reminderEmail(name: string, due: Due[], stop: string) {
   };
 }
 
+export type Match = { id: string; t: string; o: string; by: string };
+export function matchEmail(name: string, list: Match[], total: number, stop: string) {
+  const subject = total === 1 ? `New for you: ${list[0].t}` : `${total} new internships for you`;
+  const rows = list.map((d) => `
+      <tr><td style="padding:16px 0;border-top:1px solid #dbe4ee">
+        <p style="margin:0;font-size:18px;line-height:1.3;font-weight:600"><a href="${SITE}/internships/${encodeURIComponent(d.id)}" style="color:#1d4f8f;text-decoration:none">${esc(d.t)}</a></p>
+        <p style="margin:4px 0 0;color:#4d5f76">${esc(d.o)}${/^\d{4}-\d{2}-\d{2}/.test(d.by) ? `, closes ${longDate(d.by.slice(0, 10))}` : ""}</p>
+      </td></tr>`).join("");
+  return {
+    subject,
+    htmlContent: page(subject, `
+      <p style="margin:0 0 18px">${name ? `Hi ${esc(name.split(" ")[0])}, ` : ""}${name ? "these" : "These"} were added since our last email and match your field and city.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+      <p style="margin:22px 0 0">${button(`${SITE}/account`, total > list.length ? `See all ${total}` : "See your matches")}</p>`,
+      `Sent by InternshipsHub because you asked for new matches on summerinternship2026.in, at most once a week. <a href="${esc(stop)}" style="color:#4d5f76">Stop these emails</a>`),
+    headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
 export function confirmEmail(link: string) {
   const subject = "Confirm your email for deadline reminders";
   return {

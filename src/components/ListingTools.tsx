@@ -4,8 +4,9 @@ import { Bell, BellRing, Check, Share2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { openSheet, useAccount } from "@/lib/account";
 import { closesLabel, daysLeft, formatDate } from "@/lib/listing";
-import { recordView, setStatus, toast, useNow, useShelf, type Status } from "@/lib/shelf";
+import { recordView, setStatus, STAGES, toast, useNow, useShelf, type Status } from "@/lib/shelf";
 import { track } from "@/lib/track";
+import Note from "./Note";
 import { Tabs } from "./ui/controls";
 import s from "./ListingTools.module.css";
 
@@ -55,15 +56,18 @@ export function Share({ title }: { title: string }) {
 }
 
 export function StatusPicker({ id, title }: { id: string; title: string }) {
-  const status = useShelf().appliedMap[id];
+  const { appliedMap: { [id]: status }, savedIds } = useShelf();
+  // The usual three fit in one line. The last two show once there has been an interview.
+  const late = status === "Interviewing" || status === "Offer" || status === "Rejected";
   return (
     <div className={s.status}>
       <p>Where are you with this one?</p>
       <Tabs
-        label="Your progress" value={status === "Applied" || status === "Interviewing" ? status : ""}
-        options={[{ key: "", label: "To do" }, { key: "Applied", label: "Applied" }, { key: "Interviewing", label: "Interview" }]}
-        onChange={(k) => { setStatus(id, (k || null) as Status | null, title); if (k) toast(`Marked as ${k === "Applied" ? "applied" : "interviewing"} in Saved`); }}
+        label="Your progress" value={status && status !== "Saved" ? status : ""}
+        options={late ? STAGES.slice(1) : STAGES.slice(0, 3)}
+        onChange={(k) => { setStatus(id, (k || null) as Status | null, title); if (k) toast(k === "Offer" ? "Congratulations! Marked as an offer." : `Moved to ${STAGES.find((x) => x.key === k)!.label} in Saved`); }}
       />
+      {(savedIds.includes(id) || status) && <Note id={id} title={title} />}
     </div>
   );
 }

@@ -4,21 +4,26 @@
  */
 import { SHARDS, shardOf } from "../src/lib/shard.mjs";
 import { whoIs, type Person } from "./auth.ts";
-import { confirmEmail, reminderEmail, send, SITE, type Due } from "./emails.ts";
+import { confirmEmail, matchEmail, reminderEmail, send, SITE, type Due, type Match } from "./emails.ts";
 
 type Statement = { bind(...v: unknown[]): Statement; first<T>(): Promise<T | null>; all<T>(): Promise<{ results: T[] }>; run(): Promise<{ meta: { changes: number } }> };
 export type Env = { DB: { prepare(sql: string): Statement; batch(s: Statement[]): Promise<{ meta: { changes: number } }[]> }; BREVO_API_KEY?: string; MAIL_FROM?: string };
 type Row = { uid: string; listing: string; title: string; org: string; deadline: string; days: string; next: string; tries: number };
-type Account = { uid: string; email: string; name: string; link_key: string; confirmed: number; asked_on: string; asked: number };
+type Account = { uid: string; email: string; name: string; link_key: string; confirmed: number; asked_on: string; asked: number; alerts: number; field: string; city: string; alert_since: string; next_alert: string };
 type Listing = { title: string; org: string; deadline: string };
 
 /** The site's own Pages address, so reading listings never comes back through this Worker */
-const LISTINGS = "https://summerinternship2026-in.pages.dev/listing-data";
+const PAGES = "https://summerinternship2026-in.pages.dev", LISTINGS = `${PAGES}/listing-data`;
 export const DAY_CHOICES = [14, 7, 3, 1, 0];
 export const MAX_REMINDERS = 100;
 /** Reminders handled in one run, and there are 48 runs a morning. Keeps a run inside the free plan's 50 outside calls. */
 export const BATCH = 18;
 const MAX_TRIES = 3, CONFIRMS_A_DAY = 4;
+/** The most Firestore writes the whole site may make in a day, and the most one person may */
+export const WRITES_A_DAY = 1800, WRITES_EACH = 40;
+/** Brevo's free plan sends 300 a day. Weekly emails stop here, so reminders always have room. */
+export const WEEKLY_MAIL_A_DAY = 150;
+const ALERT_BATCH = 5;
 
 const DAY = 86400000, DATE = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9][a-z0-9-]{0,199}$/i;
 export const indianDate = (now: number) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
@@ -88,6 +93,62 @@ export async function sendDue(env: Env, now = Date.now()) {
   return result;
 }
 
+/* Counting */
+/** Adds one to today's count, unless that would pass the limit. One statement, so two requests can't both take the last one. */
+const count = async (env: Env, day: string, what: string, limit: number) =>
+  (await env.DB.prepare("INSERT INTO usage (day, what, n) VALUES (?1, ?2, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1 WHERE n < ?3").bind(day, what, limit).run()).meta.changes === 1;
+/** Google counts a day from midnight in California. Eight hours behind is right in winter and an hour late in summer. */
+export const googleDay = (now: number) => new Date(now - 8 * 3600000).toISOString().slice(0, 10);
+
+/* The weekly email */
+type Entry = Match & { d: string; c: string; r: number };
+/** Once a day: remembers which listings are new. The first run marks everything as old, or everyone would be sent the whole site. */
+async function noteNew(env: Env, all: Entry[], today: string) {
+  const any = await env.DB.prepare("SELECT 1 AS n FROM listings LIMIT 1").first();
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO listings (id, first_seen) SELECT value, ?1 FROM json_each(?2)").bind(any ? today : "", JSON.stringify(all.map((x) => x.id))),
+    env.DB.prepare("DELETE FROM usage WHERE day < ?").bind(addDays(today, -7)),
+  ]);
+}
+export const fits = (x: Entry, field: string, city: string) => (!field || x.d === field) && (!city || x.c === city || x.r === 1);
+
+export async function sendMatches(env: Env, now = Date.now()) {
+  const today = indianDate(now), result = { sent: 0, failed: 0 };
+  const firstToday = await count(env, today, "new", 1);
+  const { results: people } = await env.DB.prepare("SELECT * FROM people WHERE alerts = 1 AND confirmed = 1 AND next_alert <= ? ORDER BY next_alert LIMIT ?").bind(today, ALERT_BATCH).all<Account>();
+  if (!firstToday && !people.length) return result;
+  let all: Entry[];
+  try {
+    const res = await fetch(`${PAGES}/match.json`);
+    if (!res.ok) throw new Error(`Matches didn't load (${res.status})`);
+    all = await res.json();
+    if (firstToday) await noteNew(env, all, today);
+  } catch (e) {
+    if (firstToday) await env.DB.prepare("DELETE FROM usage WHERE day = ? AND what = 'new'").bind(today).run();
+    throw e;
+  }
+  for (const p of people) {
+    const { results } = await env.DB.prepare("SELECT id FROM listings WHERE first_seen >= ? AND first_seen <> ''").bind(p.alert_since).all<{ id: string }>();
+    const fresh = new Set(results.map((r) => r.id));
+    const mine = all.filter((x) => fresh.has(x.id) && fits(x, p.field, p.city) && !(DATE.test(x.by.slice(0, 10)) && x.by.slice(0, 10) < today))
+      .sort((a, b) => Number(b.c === p.city) - Number(a.c === p.city) || a.by.localeCompare(b.by));
+    if (mine.length && !(await count(env, today, "weekly", WEEKLY_MAIL_A_DAY))) break; // The rest go tomorrow
+    // Move them on first, so a second run can't send the same email
+    const moved = await env.DB.prepare("UPDATE people SET next_alert = ?, alert_since = ? WHERE uid = ? AND next_alert = ? AND alerts = 1").bind(addDays(today, 7), addDays(today, 1), p.uid, p.next_alert).run();
+    if (!mine.length || !moved.meta.changes) continue;
+    try {
+      await send(env, { email: p.email, name: p.name }, matchEmail(p.name, mine.slice(0, 8), mine.length, `${SITE}/api/reminders/stop?u=${p.uid}&k=${p.link_key}&w=1`));
+      result.sent++;
+    } catch (e) {
+      result.failed++;
+      console.error("Weekly email not sent:", (e as Error).message);
+      await env.DB.prepare("UPDATE people SET next_alert = ?, alert_since = ? WHERE uid = ?").bind(addDays(today, 1), p.alert_since, p.uid).run();
+    }
+  }
+  if (result.sent || result.failed) console.log(JSON.stringify({ weekly: result }));
+  return result;
+}
+
 /* The API the site calls */
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -118,15 +179,30 @@ async function api(request: Request, env: Env, now: number): Promise<Response> {
   if (!me?.email) return json({ error: "Please sign in first" }, 401);
   const text = await request.text();
   if (text.length > 20000) return json({ error: "Request is too large" }, 413);
-  let body: { action?: string; ids?: unknown; days?: unknown; name?: unknown };
+  let body: { action?: string; ids?: unknown; days?: unknown; name?: unknown; on?: unknown; field?: unknown; city?: unknown };
   try { body = JSON.parse(text) || {}; } catch { return json({ error: "Invalid request" }, 400); }
 
+  // Every write to the account database asks here first. This is what keeps the bill down.
+  if (body.action === "write") {
+    const day = googleDay(now);
+    return json({ ok: (await count(env, day, `writes ${me.uid}`, WRITES_EACH)) && (await count(env, day, "writes", WRITES_A_DAY)) });
+  }
   if (body.action === "clear") {
+    await count(env, googleDay(now), "writes", 1e9); // Deleting your data is never held back, but it still counts
     await env.DB.batch([env.DB.prepare("DELETE FROM reminders WHERE uid = ?").bind(me.uid), env.DB.prepare("DELETE FROM people WHERE uid = ?").bind(me.uid)]);
     return json({ items: {}, confirmed: me.verified });
   }
   const who = await account(env, me), confirmed = Boolean(who.confirmed);
-  if (body.action === "list") return answer(env, me.uid, { confirmed });
+  if (body.action === "list") return answer(env, me.uid, { confirmed, alerts: Boolean(who.alerts) });
+  if (body.action === "alerts") {
+    const field = typeof body.field === "string" ? body.field.slice(0, 60) : "", city = typeof body.city === "string" ? body.city.slice(0, 60) : "", on = body.on === true;
+    if (on && !confirmed) return json({ error: "Confirm your email address first", code: "unverified" }, 403);
+    if (on && !field && !city) return json({ error: "Choose a field or a city in your profile first" }, 400);
+    const today = indianDate(now);
+    await env.DB.prepare("UPDATE people SET field = ?1, city = ?2, alert_since = CASE WHEN alerts = 0 THEN ?3 ELSE alert_since END, next_alert = CASE WHEN alerts = 0 THEN ?4 ELSE next_alert END, alerts = ?5 WHERE uid = ?6")
+      .bind(field, city, today, addDays(today, 7), Number(on), me.uid).run();
+    return json({ alerts: on, confirmed });
+  }
   if (body.action === "confirm") {
     if (confirmed) return json({ confirmed });
     const today = indianDate(now);
@@ -173,12 +249,17 @@ const page = (title: string, body: string, status = 200) => new Response(`<!DOCT
 });
 async function link(request: Request, env: Env, url: URL, kind: "stop" | "confirm"): Promise<Response> {
   const uid = url.searchParams.get("u") || "", key = url.searchParams.get("k") || "";
+  const weekly = url.searchParams.get("w") === "1";
   if (!/^[A-Za-z0-9]{1,128}$/.test(uid) || !/^[0-9a-f]{40}$/.test(key)) return page("This link isn't complete", "<p>Open it again from the email.</p>", 400);
-  const form = (text: string) => `<form method="post" action="?u=${uid}&amp;k=${key}"><button>${text}</button></form>`;
-  if (request.method === "GET") return kind === "stop"
-    ? page("Stop all reminders?", `<p>You won't get any more deadline emails. Your saved internships stay as they are.</p>${form("Stop all reminders")}`)
+  const form = (text: string) => `<form method="post" action="?u=${uid}&amp;k=${key}${weekly ? "&amp;w=1" : ""}"><button>${text}</button></form>`;
+  if (request.method === "GET") return kind === "stop" && weekly
+    ? page("Stop the weekly email?", `<p>You won't get new matches by email. Your deadline reminders stay on.</p>${form("Stop the weekly email")}`)
+    : kind === "stop"
+    ? page("Stop all reminders?", `<p>You won't get any more emails from us, including the weekly one. Your saved internships stay as they are.</p>${form("Stop all reminders")}`)
     : page("Confirm your email", `<p>Then we can remind you before internships close.</p>${form("Confirm my email")}`);
   if (kind === "stop") {
+    await env.DB.prepare("UPDATE people SET alerts = 0 WHERE uid = ? AND link_key = ?").bind(uid, key).run();
+    if (weekly) return page("Weekly email stopped", `<p>You can turn it back on in <a href="${SITE}/account">your account</a>.</p>`);
     await env.DB.prepare("DELETE FROM reminders WHERE uid = ?1 AND EXISTS (SELECT 1 FROM people WHERE uid = ?1 AND link_key = ?2)").bind(uid, key).run();
     // The same answer either way, so the page never says whether someone has reminders
     return page("Reminders stopped", `<p>You can set new ones at any time on <a href="${SITE}">summerinternship2026.in</a>.</p>`);
@@ -202,6 +283,9 @@ export async function handle(request: Request, env: Env, now = Date.now()): Prom
 
 const worker = {
   fetch: (request: Request, env: Env) => handle(request, env),
-  scheduled: async (_event: unknown, env: Env) => { await sendDue(env); },
+  scheduled: async (_event: unknown, env: Env) => {
+    const { due } = await sendDue(env);
+    if (!due) await sendMatches(env); // Deadlines come first
+  },
 };
 export default worker;

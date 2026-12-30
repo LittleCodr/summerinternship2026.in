@@ -37,5 +37,7 @@
 .savedRow p b { font-weight: 560; color: var(--ink); }
 .savedRow p b[data-soon] { color: var(--urgent); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.views { margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.take { padding-top: 20px; border-top: 1px solid var(--line); }
 .fine { margin-top: 28px; color: var(--muted); max-width: 60ch; }
 @media (max-width: 860px) { .savedRow { grid-template-columns: 1fr; } }

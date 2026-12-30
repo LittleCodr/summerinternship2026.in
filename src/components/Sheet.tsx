@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   checkConfirmed, DEFAULT_DAYS, explain, openSheet, removeReminder, sendConfirmation, sendReset, setReminder, signInEmail, signInGoogle, signUpEmail, startAccount, useAccount, type Sheet as SheetData,
 } from "@/lib/account";
+import { saveCalendar } from "@/lib/export";
 import { daysLeft, formatDate } from "@/lib/listing";
 import { readShelf, toast, toggleSaved, useNow } from "@/lib/shelf";
-import { SITE_URL } from "@/lib/site";
 import { track } from "@/lib/track";
 import s from "./Sheet.module.css";
 
@@ -169,18 +169,7 @@ function Remind({ id, title, deadline, close }: { id: string; title: string; dea
 function Calendar({ id, title, deadline }: { id: string; title: string; deadline: string }) {
   return (
     <button type="button" className={`link ${s.cal}`} onClick={() => {
-      const day = deadline.replace(/-/g, "");
-      const next = new Date(Date.parse(`${deadline}T00:00:00Z`) + 86400000).toISOString().slice(0, 10).replace(/-/g, "");
-      const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1"), page = `${SITE_URL}/internships/${id}`;
-      const lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//summerinternship2026.in//Deadlines//EN", "BEGIN:VEVENT",
-        `UID:${id}@summerinternship2026.in`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
-        `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${esc(`Apply by today: ${title}`)}`, `URL:${page}`, `DESCRIPTION:${page}`,
-        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", `DESCRIPTION:${esc(`Two days left: ${title}`)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR",
-      ];
-      const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
-      Object.assign(document.createElement("a"), { href: url, download: "deadline.ics" }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      saveCalendar([{ id, title, deadline }]);
       toast("Open the file to add the deadline");
       track("deadline_calendar", { item_name: title });
     }}><CalendarPlus className="icon" /> Add it to my calendar instead</button>

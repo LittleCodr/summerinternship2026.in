@@ -15,13 +15,13 @@ export default function Privacy() {
       <p>Accounts are shared with <a className="link" href="https://internshipshub.in/privacy-policy" rel="noopener">InternshipsHub</a>, so one sign-in works on both sites. We keep:</p>
       <ul>
         <li>Your email address, your name, and how you sign in. Google Firebase handles passwords, and we never see them.</li>
-        <li>Your saved internships, your progress with each, and what you viewed recently</li>
+        <li>Your saved internships, your progress and notes on each, and what you viewed recently</li>
         <li>Anything you add to your profile: college, level, field and city</li>
         <li>The reminders you set</li>
       </ul>
       <p>This is stored with Google Firebase. When you sign out, your list is removed from that browser and stays in your account.</p>
       <h2>Emails</h2>
-      <p>Deadline reminders go only to a confirmed address, and only for listings you chose. InternshipsHub sends them through Brevo, which receives your email address, your name and the text of the email. Your reminders are stored with Cloudflare. Every reminder has a link that stops them all.</p>
+      <p>Deadline reminders go only to a confirmed address, and only for listings you chose. InternshipsHub sends them through Brevo, which receives your email address, your name and the text of the email. Your reminders are stored with Cloudflare. If you turn on the weekly email of new matches, your field and city are stored there too. Every email has a link that stops them.</p>
       <h2>Deleting your data</h2>
       <p>Your account page has a button that deletes everything this site keeps about you, including reminders. To close the shared account itself, email us at the address below.</p>
       <h2>What we measure</h2>

@@ -3,22 +3,25 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ApplyButton from "@/components/ui/ApplyButton";
-import { HoldButton, Tabs } from "@/components/ui/controls";
+import { HoldButton, Menu, Tabs } from "@/components/ui/controls";
 import Crystal from "@/components/ui/Crystal";
 import SaveButton from "@/components/ui/SaveButton";
 import ui from "@/components/ui/ui.module.css";
 import Closes from "@/components/Closes";
+import Note from "@/components/Note";
 import { useAccount } from "@/lib/account";
 import { loadAll, useAll } from "@/lib/catalog-client";
-import { applyUrl, isDated, type Lite } from "@/lib/listing";
-import { clearShelf, setStatus, toast, useNow, useShelf, type Status } from "@/lib/shelf";
+import { saveCalendar, saveSheet } from "@/lib/export";
+import { applyUrl, daysLeft, formatDate, isDated, type Lite } from "@/lib/listing";
+import { clearShelf, setStatus, STAGES, toast, useNow, useShelf, type Status } from "@/lib/shelf";
 import s from "../pages.module.css";
 
 export default function SavedList() {
   const shelf = useShelf();
   const { state, sync } = useAccount();
   const all = useAll();
-  const ready = useNow() !== null;
+  const now = useNow(), ready = now !== null;
+  const [view, setView] = useState("all");
   const [failed, setFailed] = useState(false);
   const ids = useMemo(() => [...new Set([...shelf.savedIds, ...Object.keys(shelf.appliedMap)])], [shelf]);
   const need = ids.length + shelf.recentlyViewedIds.length > 0;
@@ -29,6 +32,12 @@ export default function SavedList() {
   const when = (x: Lite) => (isDated(x.deadline) ? x.deadline : "9999");
   const saved = pick(ids).sort((a, b) => when(a).localeCompare(when(b)));
   const seen = pick(shelf.recentlyViewedIds).filter((x) => !ids.includes(x.id)).slice(0, 8);
+  const stage = (x: Lite) => { const st = shelf.appliedMap[x.id]; return st && st !== "Saved" ? st : ""; };
+  const count = (k: string) => saved.filter((x) => stage(x) === k).length;
+  const views = [{ key: "all", label: "All", count: saved.length }, ...STAGES.map((t) => ({ ...t, count: count(t.key) })).filter((t) => t.count)];
+  // The last one in a stage may have just moved out of it
+  const shown = views.some((v) => v.key === view) ? view : "all";
+  const dated = saved.filter((x) => stage(x) === "" && ready && (daysLeft(x.deadline, now) ?? -1) >= 0);
   const gone = all ? ids.length - saved.length : 0;
 
   return (
@@ -50,23 +59,29 @@ export default function SavedList() {
         </div>
       ) : (
         <section className={s.stack} aria-label="Saved internships">
-          {saved.map((x) => {
-            const st = shelf.appliedMap[x.id];
+          {views.length > 2 && <div className={s.views}><Tabs label="Show" value={shown} options={views} onChange={setView} /></div>}
+          {saved.filter((x) => shown === "all" || stage(x) === shown).map((x) => {
+            const st = stage(x), at = shelf.appliedAt?.[x.id];
             return (
               <div key={x.id} className={s.savedRow}>
                 <div>
                   <h3><Link href={`/internships/${x.id}`}>{x.title}</Link></h3>
                   <p>{x.org}, {x.loc}</p>
-                  <p className="nums"><b>{x.stipend}</b>, <Closes deadline={x.deadline} /></p>
+                  <p className="nums"><b>{x.stipend}</b>, <Closes deadline={x.deadline} />{at && st ? `. You applied on ${formatDate(new Date(at + 5.5 * 3600000).toISOString())}` : ""}</p>
+                  <Note id={x.id} title={x.title} />
                 </div>
                 <div className={s.acts}>
-                  <Tabs label={`Progress for ${x.title}`} value={st === "Applied" || st === "Interviewing" ? st : ""} options={[{ key: "", label: "To do" }, { key: "Applied", label: "Applied" }, { key: "Interviewing", label: "Interview" }]} onChange={(k) => setStatus(x.id, (k || null) as Status | null, x.title)} />
+                  <Menu label="To do" value={st} options={STAGES.map((t) => ({ value: t.key, label: t.label }))} onChange={(k) => setStatus(x.id, (k || null) as Status | null, x.title)} />
                   <SaveButton id={x.id} title={x.title} />
-                  <ApplyButton id={x.id} title={x.title} org={x.org} href={applyUrl(x)} className="btn btn-accent btn-sm" />
+                  {!st && <ApplyButton id={x.id} title={x.title} org={x.org} href={applyUrl(x)} className="btn btn-accent btn-sm" />}
                 </div>
               </div>
             );
           })}
+          <div className={`${s.acts} ${s.take}`}>
+            {dated.length > 0 && <button type="button" className="btn btn-quiet btn-sm" onClick={() => { saveCalendar(dated); toast("Open the file to add your deadlines"); }}>Add {dated.length === 1 ? "the deadline" : `${dated.length} deadlines`} to my calendar</button>}
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => saveSheet(saved, shelf)}>Download as a spreadsheet</button>
+          </div>
           {gone > 0 && <p className={s.fine}>{gone} saved {gone === 1 ? "listing is" : "listings are"} no longer on the site.</p>}
         </section>
       )}
@@ -82,7 +97,7 @@ export default function SavedList() {
         </section>
       )}
       {state === "in" ? (
-        <p className={s.fine}>{sync === "failed" ? "Your latest changes are on this device but haven't reached your account yet. We'll keep trying." : "Synced with your account, so it's the same on every device you sign in on."} <Link className="link" href="/account">Your account</Link></p>
+        <p className={s.fine}>{sync === "later" ? "Your latest changes are saved on this device and will reach your account tomorrow." : sync === "failed" ? "Your latest changes are on this device but haven't reached your account yet. We'll keep trying." : "Synced with your account, so it's the same on every device you sign in on."} <Link className="link" href="/account">Your account</Link></p>
       ) : (
         <p className={s.fine}>This list is kept in this browser only. <Link className="link" href="/account">Sign in</Link> to have it on every device and get an email before things close.</p>
       )}
