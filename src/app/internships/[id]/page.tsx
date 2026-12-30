@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition, type CSSProperties } from "react";
 import { cardStyles, Row } from "@/components/Card";
 import Closes from "@/components/Closes";
-import { AddToCalendar, ApplyBar, RecordView, Share, StatusPicker } from "@/components/ListingTools";
+import { ApplyBar, RecordView, Remind, Share, StatusPicker } from "@/components/ListingTools";
 import PhotoCredit from "@/components/PhotoCredit";
 import Rich from "@/components/Rich";
 import ApplyButton from "@/components/ui/ApplyButton";
@@ -173,7 +173,7 @@ export default async function InternshipPage({ params }: Props) {
           </dl>
           <div className={s.go}>{apply}<SaveButton id={id} title={x.title} /></div>
           <div className={s.tools}>
-            {isDated(x.deadline) && <AddToCalendar title={named(x)} deadline={x.deadline.slice(0, 10)} path={`/internships/${id}`} />}
+            {isDated(x.deadline) && <Remind id={id} title={named(x)} deadline={x.deadline.slice(0, 10)} />}
             <Share title={named(x)} />
           </div>
           <StatusPicker id={id} title={x.title} />

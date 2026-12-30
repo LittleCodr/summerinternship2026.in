@@ -8,9 +8,22 @@ export default function Privacy() {
   return (
     <Legal title="Privacy" updated="30 December 2026">
       <h2>Overview</h2>
-      <p>You can browse every listing without an account. This policy explains what is kept in your browser, what is measured, and which other companies are involved.</p>
+      <p>You can browse and save every listing without an account. This policy explains what is kept in your browser, what is measured, and which other companies are involved.</p>
       <h2>What stays in your browser</h2>
-      <p>Saved internships, application statuses, recently viewed listings and your light or dark setting are stored locally in your browser. They are not sent to us, and clearing your browser data removes them.</p>
+      <p>Saved internships, application statuses, recently viewed listings and your light or dark setting are stored locally in your browser. Without an account they are not sent to us, and clearing your browser data removes them.</p>
+      <h2>If you make an account</h2>
+      <p>Accounts are shared with <a className="link" href="https://internshipshub.in/privacy-policy" rel="noopener">InternshipsHub</a>, so one sign-in works on both sites. We keep:</p>
+      <ul>
+        <li>Your email address, your name, and how you sign in. Google Firebase handles passwords, and we never see them.</li>
+        <li>Your saved internships, your progress with each, and what you viewed recently</li>
+        <li>Anything you add to your profile: college, level, field and city</li>
+        <li>The reminders you set</li>
+      </ul>
+      <p>This is stored with Google Firebase. When you sign out, your list is removed from that browser and stays in your account.</p>
+      <h2>Emails</h2>
+      <p>Deadline reminders go only to a confirmed address, and only for listings you chose. InternshipsHub sends them through Brevo, which receives your email address, your name and the text of the email. Your reminders are stored with Cloudflare. Every reminder has a link that stops them all.</p>
+      <h2>Deleting your data</h2>
+      <p>Your account page has a button that deletes everything this site keeps about you, including reminders. To close the shared account itself, email us at the address below.</p>
       <h2>What we measure</h2>
       <p>We use Google Analytics for Firebase to see how the site is used. It may set cookies and records:</p>
       <ul>

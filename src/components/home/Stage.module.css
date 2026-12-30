@@ -1,4 +1,4 @@
-/* The stage is one sticky viewport. Scrolling pushes the camera in, the sun opens, and the snow film plays. */
+/* The stage is one sticky viewport. Scrolling pushes the camera in, the sun opens, and the film plays. */
 .stage { position: relative; height: 640vh; background: var(--dark); }
 .view { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
 

@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test reminders/*.test.mjs tests/*.test.mjs",
     "ping": "node scripts/ping-search-engines.mjs"
   },
   "dependencies": {

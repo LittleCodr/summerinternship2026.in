@@ -1,0 +1,23 @@
+# The reminder service: a small Worker beside the site, which itself is on Cloudflare Pages.
+# Deploy with:  npx wrangler deploy -c reminders/wrangler.toml
+# It needs one secret, BREVO_API_KEY. Never put the key in this file.
+name = "summerinternship2026-reminders"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "summerinternship2026.in/api/*", zone_name = "summerinternship2026.in" }]
+
+[triggers]
+# Every five minutes from 7:30 to 11:25 in the morning, Indian time
+crons = ["*/5 2-5 * * *"]
+
+[vars]
+MAIL_FROM = "support@internshipshub.in"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "summerinternship2026-reminders"
+database_id = "8a6266e6-380c-4eb2-b0fe-4a689a7c5a60"
+
+[observability]
+enabled = true

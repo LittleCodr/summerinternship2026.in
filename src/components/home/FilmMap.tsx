@@ -14,7 +14,7 @@ import s from "./Stage.module.css";
 export const stage: { film: Film | null } = { film: null };
 
 export default function FilmMap({ data, map }: { data: FilmData; map: MapData }) {
-  const glass = useRef<HTMLCanvasElement>(null), snow = useRef<HTMLCanvasElement>(null), tags = useRef<HTMLDivElement>(null);
+  const glass = useRef<HTMLCanvasElement>(null), dots = useRef<HTMLCanvasElement>(null), tags = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [hot, setHot] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function FilmMap({ data, map }: { data: FilmData; map: MapData })
     let gone = false;
     Promise.all([import("./film"), document.fonts.ready]).then(([{ createFilm }]) => {
       if (gone) return;
-      stage.film = createFilm(snow.current!, glass.current!, tags.current!, data, map, {
+      stage.film = createFilm(dots.current!, glass.current!, tags.current!, data, map, {
         hot(c, x, y) {
           setHot(c);
           const el = card.current!;
@@ -85,7 +85,7 @@ export default function FilmMap({ data, map }: { data: FilmData; map: MapData })
   return (
     <>
       <canvas ref={glass} aria-hidden="true" />
-      <canvas ref={snow} aria-hidden="true" />
+      <canvas ref={dots} aria-hidden="true" />
       <div ref={tags} className={m.labels} aria-hidden="true" />
       <div ref={tip} className={m.tip} aria-hidden="true" />
       <div ref={card} className={m.card} data-on={now ? "1" : undefined} aria-hidden="true">
@@ -99,7 +99,7 @@ export default function FilmMap({ data, map }: { data: FilmData; map: MapData })
         <div className={s.cap} data-cap="1" data-away={open ? "" : undefined}>
           <h2 className="title"><span className="rise"><span>They settle </span></span><span className="rise"><span>where the work is.</span></span></h2>
           <p>The taller the state, the more internships it has. Pick one to go in.</p>
-          <p className={s.hint}><i aria-hidden="true" />Lime flakes include one we checked on the official site</p>
+          <p className={s.hint}><i aria-hidden="true" />Lime markers include one we checked on the official site</p>
           <div className={`${s.picks} nums`}>
             {top.map((x) => (
               <a key={x.c} href={x.href} data-hot={hot === x.c ? "" : undefined} onClick={enter(x.c)}

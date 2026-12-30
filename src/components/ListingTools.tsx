@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarPlus, Check, Share2 } from "lucide-react";
+import { Bell, BellRing, Check, Share2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { recordView, setStatus, toast, useShelf, type Status } from "@/lib/shelf";
-import { SITE_URL } from "@/lib/site";
+import { openSheet, useAccount } from "@/lib/account";
+import { closesLabel, daysLeft, formatDate } from "@/lib/listing";
+import { recordView, setStatus, toast, useNow, useShelf, type Status } from "@/lib/shelf";
 import { track } from "@/lib/track";
 import { Tabs } from "./ui/controls";
 import s from "./ListingTools.module.css";
@@ -13,30 +14,15 @@ export function RecordView({ id }: { id: string }) {
   return null;
 }
 
-/** A real reminder: an all-day event on the deadline that nudges you two days before. */
-export function AddToCalendar({ title, deadline, path }: { title: string; deadline: string; path: string }) {
+/** Emails before the deadline. Signed-out visitors are asked to sign in first and come straight back here. */
+export function Remind({ id, title, deadline }: { id: string; title: string; deadline: string }) {
+  const { reminders } = useAccount();
+  const now = useNow();
+  const mine = reminders?.[id];
+  if (now !== null && (daysLeft(deadline, now) ?? 0) < 0) return null;
   return (
-    <button
-      type="button" className="btn btn-quiet btn-sm"
-      onClick={() => {
-        const day = deadline.replace(/-/g, "");
-        const next = new Date(Date.parse(`${deadline}T00:00:00Z`) + 86400000).toISOString().slice(0, 10).replace(/-/g, "");
-        const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1");
-        const lines = [
-          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//summerinternship2026.in//Deadlines//EN", "BEGIN:VEVENT",
-          `UID:${path.split("/").pop()}@summerinternship2026.in`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
-          `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${esc(`Apply by today: ${title}`)}`, `URL:${SITE_URL}${path}`, `DESCRIPTION:${SITE_URL}${path}`,
-          "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", `DESCRIPTION:${esc(`Two days left: ${title}`)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR",
-        ];
-        const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
-        const a = Object.assign(document.createElement("a"), { href: url, download: "deadline.ics" });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        toast("Open the file to add the deadline");
-        track("deadline_calendar", { item_name: title });
-      }}
-    >
-      <CalendarPlus className="icon" /> Remind me
+    <button type="button" className="btn btn-quiet btn-sm" title={mine ? `${closesLabel(deadline, now)}. Next email on ${formatDate(mine.next)}` : undefined} onClick={() => openSheet({ kind: "remind", id, title, deadline })}>
+      {mine ? <BellRing className="icon" /> : <Bell className="icon" />} {mine ? "Reminder set" : "Remind me"}
     </button>
   );
 }

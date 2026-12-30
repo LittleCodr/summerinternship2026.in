@@ -1,11 +1,21 @@
 "use client";
 
-/** Saved listings, statuses and history. Lives in the browser only, under the key the site has always used. */
+/** Saved listings, statuses and history. Kept in this browser, and copied to the account by lib/account when someone is signed in. */
 import { useSyncExternalStore } from "react";
+import type { Profile } from "./merge";
 import { track } from "./track";
 
 export type Status = "Saved" | "Applied" | "Interviewing";
-export type Shelf = { savedIds: string[]; recentlyViewedIds: string[]; appliedMap: Record<string, Status> };
+export type Shelf = {
+  savedIds: string[]; recentlyViewedIds: string[]; appliedMap: Record<string, Status>;
+  /** When each listing was last saved, changed or removed */
+  stamps?: Record<string, number>;
+  profile?: Profile;
+  /** The account this copy belongs to */
+  owner?: string;
+  /** The last time this account's data was deleted that this copy knows about */
+  wiped?: number;
+};
 
 const KEY = "wi2026_user_state_v1";
 const EMPTY: Shelf = { savedIds: [], recentlyViewedIds: [], appliedMap: {} };
@@ -44,6 +54,14 @@ function write(fn: (s: Shelf) => Shelf) {
   listeners.forEach((l) => l());
 }
 
+/** For lib/account */
+export const readShelf = read;
+export const writeShelf = write;
+export const subscribeShelf = (l: () => void) => subscribe(l);
+/** Leaves nothing behind for the next person on this device */
+export const forgetShelf = () => write(() => EMPTY);
+const stamp = (s: Shelf, id: string) => ({ ...s.stamps, [id]: Date.now() });
+
 function subscribe(l: () => void) {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => e.key === KEY && l();
@@ -62,9 +80,9 @@ export function toggleSaved(id: string, title: string): boolean {
   write((s) => {
     const appliedMap = { ...s.appliedMap };
     if (!on) delete appliedMap[id]; // otherwise it would stay on the Saved page
-    return { ...s, appliedMap, savedIds: on ? [id, ...s.savedIds] : s.savedIds.filter((x) => x !== id) };
+    return { ...s, appliedMap, stamps: stamp(s, id), savedIds: on ? [id, ...s.savedIds] : s.savedIds.filter((x) => x !== id) };
   });
-  if (!on) toast("Removed from Saved", { label: "Undo", run: () => (status ? setStatus(id, status) : write((s) => ({ ...s, savedIds: [id, ...s.savedIds.filter((x) => x !== id)] }))) });
+  if (!on) toast("Removed from Saved", { label: "Undo", run: () => (status ? setStatus(id, status) : write((s) => ({ ...s, stamps: stamp(s, id), savedIds: [id, ...s.savedIds.filter((x) => x !== id)] }))) });
   track(on ? "bookmark_add" : "bookmark_remove", { item_id: id, item_name: title });
   return on;
 }
@@ -74,7 +92,7 @@ export function setStatus(id: string, status: Status | null, title = "") {
     if (status) appliedMap[id] = status;
     else delete appliedMap[id];
     const savedIds = status && !s.savedIds.includes(id) ? [id, ...s.savedIds] : s.savedIds;
-    return { ...s, appliedMap, savedIds };
+    return { ...s, appliedMap, stamps: stamp(s, id), savedIds };
   });
   if (status) track("application_status_update", { item_id: id, status, item_name: title });
 }
@@ -82,7 +100,11 @@ export function recordView(id: string) {
   if (read().recentlyViewedIds[0] === id) return;
   write((s) => ({ ...s, recentlyViewedIds: [id, ...s.recentlyViewedIds.filter((x) => x !== id)].slice(0, 12) }));
 }
-export const clearShelf = () => write((s) => ({ ...s, savedIds: [], appliedMap: {} }));
+export const clearShelf = () => write((s) => {
+  const at = Date.now();
+  return { ...s, savedIds: [], appliedMap: {}, stamps: { ...s.stamps, ...Object.fromEntries([...s.savedIds, ...Object.keys(s.appliedMap)].map((id) => [id, at])) } };
+});
+export const setProfile = (p: Profile) => write((s) => ({ ...s, profile: { ...s.profile, ...p, t: Date.now() } }));
 
 /* The clock. Pages are built once, so "days left" is worked out in the browser and is null on the server. */
 let now = 0;

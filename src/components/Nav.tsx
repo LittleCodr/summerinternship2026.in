@@ -1,9 +1,10 @@
 "use client";
 
-import { Heart, Search, X } from "lucide-react";
+import { Heart, Search, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useAccount } from "@/lib/account";
 import { loadAll, useAll } from "@/lib/catalog-client";
 import { setFilters } from "@/lib/explore";
 import { applyFilters, NO_FILTERS } from "@/lib/listing";
@@ -117,6 +118,8 @@ export default function Nav({ hubs }: { hubs: NavHub[] }) {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const saved = useShelf().savedIds.length;
+  const { user } = useAccount();
+  const who = user && (user.name || user.email);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -146,6 +149,7 @@ export default function Nav({ hubs }: { hubs: NavHub[] }) {
                 <Link href="/companies" onClick={close}>Companies</Link>
                 <Link href="/resources" onClick={close}>Guides</Link>
                 <Link href="/saved" onClick={close}>Saved</Link>
+                <Link href="/account" onClick={close}>{user ? "Account" : "Sign in"}</Link>
                 <Link href="/about" onClick={close}>About</Link>
                 <Link href="/contact" onClick={close}>Contact</Link>
               </nav>
@@ -179,6 +183,9 @@ export default function Nav({ hubs }: { hubs: NavHub[] }) {
           <Link href="/saved" id="saved-target" className={`${s.round} ${s.saved}`} aria-label={`Saved internships, ${saved}`}>
             <Heart strokeWidth={2.2} />
             {saved > 0 && <span className={`${s.count} nums`} aria-hidden="true">{saved}</span>}
+          </Link>
+          <Link href="/account" className={`${s.round} ${s.me}`} aria-label={who ? `Your account, ${who}` : "Sign in"}>
+            {who ? <span aria-hidden="true">{[...who][0].toUpperCase()}</span> : <UserRound strokeWidth={2.2} />}
           </Link>
         </div>
       </div>

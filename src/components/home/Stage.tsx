@@ -109,7 +109,7 @@ export default function Stage() {
           <FilmMap data={data} map={map} />
           <div className={s.caps}>
             <div className={s.cap} data-cap="0">
-              <h2 className="title"><Lines>{["Every flake", "is one listing."]}</Lines></h2>
+              <h2 className="title"><Lines>{["Every dot", "is one listing."]}</Lines></h2>
               <p>{total} of them, from {new Set(LISTINGS.map((x) => x.org)).size} institutes, ministries and companies.</p>
             </div>
             <div className={s.cap} data-cap="2">

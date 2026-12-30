@@ -1,8 +1,7 @@
 /**
- * The snow film, scrubbed by scroll. One dot per listing.
- * Act 1: it falls. Act 2: a 3D India flies in and the snow lands on it. Act 3: it drifts up against its deadline.
+ * The scroll film. One dot per listing.
+ * Act 1: they fall. Act 2: a 3D India flies in and they land on it as town markers. Act 3: they stack up against their deadlines.
  */
-import { crystalPath } from "@/lib/crystal";
 import { MAP_H, MAP_W } from "@/lib/geo.mjs";
 import type { MapData, MapPlace } from "@/lib/map";
 import { createLand, onLand, rings, toMap, toScreen, type Cam } from "./land";
@@ -17,7 +16,7 @@ export type FilmData = {
   hot: number;
 };
 type Box = [number, number, number, number];
-type Crystal = MapPlace & { slot: number; sum: number; lead: string; ok: 1 | undefined; okSum: boolean; px: number; py: number; r: number; tx: number; ty: number; tr: number; spin: number };
+type Marker = MapPlace & { slot: number; sum: number; lead: string; ok: 1 | undefined; okSum: boolean; px: number; py: number; r: number; tx: number; ty: number; tr: number };
 
 /** When each part of act 2 and 3 happens, as a share of the film */
 const T = { land: [0.1, 0.42], settle: [0.17, 0.4], grow: [0.27, 0.45], out: [0.72, 0.85], stack: [0.74, 0.9], axis: [0.87, 0.93], use: [0.38, 0.735] };
@@ -36,22 +35,11 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
   const ctx = canvas.getContext("2d")!;
   const slotOf = new Map(map.states.map((s, i) => [s.c, i]));
   const most = Math.max(...map.states.map((s) => s.n));
-  const flakes = data.at.map((_, i) => ({ x: hash(i), y: hash(i + 0.5), size: 0.7 + hash(i + 0.25) ** 3 * 3.4, speed: 0.018 + hash(i + 0.7) * 0.04, phase: hash(i + 0.9) * 6.28, wait: hash(i + 0.33), cx: 0, cy: 0 }));
-  const isBig = new Set(flakes.map((f, i) => [f, i] as const).filter(([f]) => f.size > 2.7).slice(0, 56).map(([, i]) => i));
-  const art = Array.from({ length: 6 }, (_, k) => new Path2D(crystalPath(`film-${k}`)));
-  const sprites = art.map((path) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 96;
-    const g = c.getContext("2d")!;
-    g.translate(48, 48); g.scale(0.46, 0.46);
-    g.strokeStyle = "white"; g.lineWidth = 6; g.lineCap = "round";
-    g.stroke(path);
-    return c;
-  });
+  const dots = data.at.map((_, i) => ({ x: hash(i), y: hash(i + 0.5), size: 0.7 + hash(i + 0.25) ** 3 * 3.4, speed: 0.018 + hash(i + 0.7) * 0.04, phase: hash(i + 0.9) * 6.28, wait: hash(i + 0.33), cx: 0, cy: 0 }));
 
   const sums = new Map<string, { n: number; ok: boolean }>();
   for (const p of map.places) { const k = p.lead || p.k, c = sums.get(k) || { n: 0, ok: false }; sums.set(k, { n: c.n + p.n, ok: c.ok || Boolean(p.ok) }); }
-  const spots: Crystal[] = map.places.map((p) => ({ ...p, slot: slotOf.get(p.s)!, lead: p.lead || p.k, ok: p.ok, sum: p.lead ? 0 : sums.get(p.k)!.n, okSum: Boolean(sums.get(p.k)?.ok), px: p.x, py: p.y, r: 0, tx: p.x, ty: p.y, tr: 0, spin: 0 }));
+  const spots: Marker[] = map.places.map((p) => ({ ...p, slot: slotOf.get(p.s)!, lead: p.lead || p.k, ok: p.ok, sum: p.lead ? 0 : sums.get(p.k)!.n, okSum: Boolean(sums.get(p.k)?.ok), px: p.x, py: p.y, r: 0, tx: p.x, ty: p.y, tr: 0 }));
   const spot = new Map(spots.map((c) => [c.k, c]));
 
   let w = 0, h = 0, dpr = 1, cell = 7, floor = 0, small = false, font = "sans-serif";
@@ -66,7 +54,7 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
   let cam: Cam = { x: MAP_W / 2, y: MAP_H / 2, s: 0.5, tilt: 1, yaw: 0, cx: 0, cy: 0 };
   let from: Cam = { ...cam }, move = 1;
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
-  let named: { c: Crystal; el: HTMLElement; side: number; w: number }[] = [], namedFor = "";
+  let named: { c: Marker; el: HTMLElement; side: number; w: number }[] = [], namedFor = "";
 
   fetch("/geo/india.json").then((r) => r.json()).then((d: { s: [string, string, Box][] }) => {
     shapes = d.s.map(([c, path, box]) => ({ c, slot: slotOf.get(c)!, rings: rings(path), box }));
@@ -98,7 +86,7 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s, tilt: 0.56, yaw: -0.1, cx: b.x + b.w / 2, cy: b.y + b.h * 0.53 };
   }
 
-  /** Decide which crystals show and how big, then push apart any that touch */
+  /** Decide which markers show and how big, then push apart any that touch */
   function arrange() {
     const s = open ? closeUp(open).s : scrolled().s || 1, u = small ? 0.62 : Math.min(1.1, Math.max(0.8, h / 860));
     const set = spots.filter((c) => (open ? c.s === open : c.sum));
@@ -138,7 +126,7 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
     const per = Math.max(1, Math.floor((wide * 0.86) / cell));
     columns = data.weeks.map((x, i) => ({ x: left + wide * i, w: wide, top: floor - Math.ceil(x.n / per) * cell }));
     const fill = new Map<number, number>();
-    flakes.forEach((f, i) => {
+    dots.forEach((f, i) => {
       const wk = data.week[i], j = fill.get(wk) || 0;
       fill.set(wk, j + 1);
       f.cx = columns[wk].x + ((wide * 0.86) % cell) / 2 + (j % per) * cell + cell / 2;
@@ -147,9 +135,9 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
   }
 
   const high = (slot: number) => st[slot * 4];
-  const at = (c: Crystal, up = 0) => toScreen(cam, h, c.px, c.py, high(c.slot) + up / cam.s);
+  const at = (c: Marker, up = 0) => toScreen(cam, h, c.px, c.py, high(c.slot) + up / cam.s);
 
-  /** Town names sit beside their crystal. One that would cover another is left out; the panel has them all. */
+  /** Town names sit beside their marker. One that would cover another is left out; the panel has them all. */
   function label() {
     const key = `${open}|${w}|${h}`;
     const ready = settled() && move >= 1 && land;
@@ -166,7 +154,7 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
         if (named.length >= (open ? 16 : small ? 5 : 10)) break;
         const n = open ? c.n : c.sum, text = !open && c.sum > c.n ? `${c.name} area` : c.name, wide = (text.length + String(n).length + 1) * size * 0.57 + 6;
         const [x, y] = at(c);
-        // The busiest places always get a name, even across a few small flakes
+        // The busiest places always get a name, even across a few small dots
         const side = (n >= 60 ? [1, -1, 2, -2] : [1, -1]).find((d) => {
           const a = d > 0 ? x + c.tr + 4 : x - c.tr - 4 - wide, q: Box = [a, y - size * 0.7, a + wide, y + size * 0.7];
           if (a < 4 || a + wide > w - 4 || taken.some((t, i) => (Math.abs(d) < 2 || i >= count) && q[0] < t[2] && q[2] > t[0] && q[1] < t[3] && q[3] > t[1])) return false;
@@ -217,49 +205,39 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
     ctx.clearRect(0, 0, w, h);
     const settle = span(p, T.settle), stack = span(p, T.stack), dotC = cell * 0.42, leaving = 1 - span(p, [T.out[0], T.out[0] + 0.04]);
 
-    const sky = room(), calm = ease(settle);
-    // Crystals lie flat on the ice, so they turn and tilt with it
-    const landed = ease(clamp(settle * 1.25 - 0.2)) * leaving;
-    for (let i = 0; i < spots.length; i++) {
-      const c = spots[i], go = near(6);
+    const calm = ease(settle);
+    // A marker is a disc lying on the ice, so it flattens as the map tilts
+    const landed = ease(clamp(settle * 1.25 - 0.2)) * leaving, flat = Math.max(0.35, Math.cos(cam.tilt));
+    for (const c of spots) {
+      const go = near(6);
       c.px += (c.tx - c.px) * go; c.py += (c.ty - c.py) * go; c.r += (c.tr - c.r) * go;
       const r = c.r * landed;
       if (r < 0.6) continue;
-      const up = 5 + Math.sin(t * 1.3 + i) * 1.6, [x, y] = at(c, up), [gx, gy] = at(c, 0);
-      const spin = t * 0.16 * (i % 2 ? 1 : -1) + i, C = Math.cos(spin), S = Math.sin(spin), flat = Math.cos(cam.tilt), m = r / 88;
-      for (const [ox, oy, ink, alpha] of [[gx, gy + 2, "#0a2342", 0.55], [x, y, (open ? c.ok : c.okSum) ? "#caf240" : "white", town && open && town !== c.k ? 0.35 : 1]] as const) {
-        ctx.setTransform(dpr * m * C, dpr * m * S * flat, -dpr * m * S, dpr * m * C * flat, ox * dpr, oy * dpr);
-        ctx.globalAlpha = alpha * Math.min(1, landed * 2);
-        ctx.strokeStyle = ink; ctx.lineWidth = r < 14 ? 13 : 9; ctx.lineCap = "round";
-        ctx.stroke(art[i % 6]);
-      }
+      const [x, y] = at(c, 0), ink = (open ? c.ok : c.okSum) ? "#caf240" : "white", alpha = (town && open && town !== c.k ? 0.35 : 1) * Math.min(1, landed * 2);
+      const disc = (size: number, dy = 0) => { ctx.beginPath(); ctx.ellipse(x, y + dy, size, size * flat, 0, 0, 6.2832); };
+      disc(r, 2.5); ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = "#0a2342"; ctx.fill();
+      disc(r); ctx.globalAlpha = alpha * 0.3; ctx.fillStyle = ink; ctx.fill();
+      ctx.globalAlpha = alpha; ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.stroke();
+      disc(Math.max(2.4, r * 0.36)); ctx.fill();
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const white = new Path2D(), lime = new Path2D(), hotness = span(p, [T.axis[0], T.axis[1]]);
-    flakes.forEach((f, i) => {
+    dots.forEach((f, i) => {
       const a = ease(clamp(settle * 1.7 - f.wait * 0.7)), b = ease(clamp(stack * 1.8 - f.wait * 0.8)), home = data.at[i];
       const free = home < 0;
-      if (!free && a >= 1 && b <= 0) return; // it has become part of a crystal
+      if (!free && a >= 1 && b <= 0) return; // it has become part of a marker
       const fall = (((f.y + t * f.speed + drift * (0.3 + f.speed * 8)) % 1.12) + 1.12) % 1.12 - 0.06;
       const ax = f.x * (w + 80) - 40 + Math.sin(t * 0.5 + f.phase) * 16 * f.size * 0.5, ay = fall * h;
-      // Work from home never lands. It keeps drifting over the map, clear of the words.
-      let x = free ? mix(ax, sky.x + f.x * sky.w, calm) : ax, y = free && small ? mix(ay, fall * (sky.y + sky.h), calm) : ay, s = f.size;
+      // Work from home has no place on the map, so it clears away until the deadlines
+      let x = ax, y = ay, s = free ? f.size * (1 - calm) : f.size;
       if (!free) {
         const c = spots[home], [bx, by] = at(c.sum ? c : spot.get(c.lead)!);
         x = mix(ax, bx, a); y = mix(ay, by, a); s = mix(f.size, 1.2, a);
       }
       if (b > 0) { x = mix(x, f.cx, b); y = mix(y, f.cy, b) - Math.sin(b * Math.PI) * 60 * f.wait; s = mix(s, dotC, b); }
-      const still = free ? b : Math.max(a, b);
-      if (isBig.has(i) && still < 0.9) {
-        const z = s * 9 * (1 - still) + s * 2 * still;
-        ctx.globalAlpha = (1 - still) * 0.9 + 0.1;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.12 * (i % 2 ? 1 : -1) + f.phase);
-        ctx.drawImage(sprites[i % 6], -z / 2, -z / 2, z, z);
-        ctx.restore();
-        return;
-      }
       const path = data.week[i] === data.hot && hotness > 0 ? lime : white;
+      if (s < 0.05) return;
       path.moveTo(x + s, y);
       path.arc(x, y, s, 0, 6.2832);
     });
@@ -297,12 +275,12 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
     return hits[0]?.c ?? null;
   }
   const local = (e: PointerEvent | MouseEvent): [number, number] => { const r = glass.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const crystalAt = (x: number, y: number) => (open ? spots.find((c) => c.s === open && (() => { const [a, b] = at(c); return Math.hypot(a - x, b - y) < Math.max(18, c.r); })()) : undefined);
+  const markerAt = (x: number, y: number) => (open ? spots.find((c) => c.s === open && (() => { const [a, b] = at(c); return Math.hypot(a - x, b - y) < Math.max(18, c.r); })()) : undefined);
   const over = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const [x, y] = local(e);
     lean.tx = (x / w) * 2 - 1; lean.ty = (y / h) * 2 - 1;
-    const c = under(x, y), dot = crystalAt(x, y);
+    const c = under(x, y), dot = markerAt(x, y);
     glass.style.cursor = c || dot ? "pointer" : "";
     if (c !== hot) set(c === open ? null : c);
     if (!open) return on.tip("", 0, 0);
@@ -313,7 +291,7 @@ export function createFilm(canvas: HTMLCanvasElement, glass: HTMLCanvasElement, 
   };
   const leave = () => { lean.tx = lean.ty = 0; set(null); on.tip("", 0, 0); };
   const press = (e: MouseEvent) => {
-    const [x, y] = local(e), dot = crystalAt(x, y);
+    const [x, y] = local(e), dot = markerAt(x, y);
     if (dot) return on.press(open, dot.k);
     // The state lit up under a mouse is the one meant, even if it has since risen away from the pointer
     const c = hot ?? under(x, y);

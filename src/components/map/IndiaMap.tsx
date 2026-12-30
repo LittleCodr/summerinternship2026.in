@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { gsap as Gsap } from "gsap";
 import { loadAll } from "@/lib/catalog-client";
-import { crystalPath } from "@/lib/crystal";
 import { MAP_H, MAP_W, project } from "@/lib/geo.mjs";
 import type { MapData, MapPlace } from "@/lib/map";
 import { Thumb } from "../ui/Photo";
@@ -13,10 +12,9 @@ import StatePanel from "./StatePanel";
 
 type Box = [number, number, number, number];
 type Outline = { s: [string, string, Box][] };
-type Flake = MapPlace & { sum: number; el: SVGGElement | null; cx: number; cy: number; r: number; o: number; dy: number; rot: number };
+type Dot = MapPlace & { sum: number; el: SVGGElement | null; cx: number; cy: number; r: number; o: number };
 
 const HOME: Box = [0, 0, MAP_W, MAP_H];
-const SHAPES = Array.from({ length: 6 }, (_, i) => crystalPath(`map-${i}`));
 /** Places too small to press on a map of the whole country get a round target on top */
 const SPOTS: [string, number, number, number][] = [
   ["dl", 28.64, 77.1, 13], ["ch", 30.73, 76.78, 12], ["py", 11.93, 79.8, 13], ["dn", 20.24, 72.98, 12], ["dn", 20.72, 70.98, 12], ["ga", 15.35, 74.02, 15],
@@ -38,7 +36,7 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
   const card = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const backBtn = useRef<HTMLButtonElement>(null);
-  const engine = useRef<{ go: (c: string | null, jump?: boolean) => void; spin: (c: string | null) => void } | null>(null);
+  const engine = useRef<{ go: (c: string | null, jump?: boolean) => void } | null>(null);
   const lastLink = useRef<string | null>(null);
 
   const [outline, setOutline] = useState<Outline | null>(null);
@@ -58,7 +56,7 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
     return () => io.disconnect();
   }, []);
 
-  // The camera and the flakes. Everything that moves each frame is written straight to the DOM.
+  // The camera and the dots. Everything that moves each frame is written straight to the DOM.
   useEffect(() => {
     if (!outline) return;
     const el = svg.current!;
@@ -66,8 +64,8 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
     const box = new Map(outline.s.map(([c, , b]) => [c, FRAME[c] || b]));
     const sum = new Map<string, number>();
     for (const p of places) { const k = p.lead || p.k; sum.set(k, (sum.get(k) || 0) + p.n); }
-    const flakes: Flake[] = places.map((p) => ({ ...p, sum: p.lead ? 0 : sum.get(p.k)!, el: el.querySelector(`[data-flake="${p.k}"]`), cx: p.x, cy: p.y, r: 0, o: 0, dy: 0, rot: 0 }));
-    const find = new Map(flakes.map((f) => [f.k, f]));
+    const dots: Dot[] = places.map((p) => ({ ...p, sum: p.lead ? 0 : sum.get(p.k)!, el: el.querySelector(`[data-dot="${p.k}"]`), cx: p.x, cy: p.y, r: 0, o: 0 }));
+    const find = new Map(dots.map((f) => [f.k, f]));
     const cam = { x: 0, y: 0, w: MAP_W, h: MAP_H };
     let W = 0, HH = 0, k = 1, gone = false, now: string | null = null, seen = calm, g: typeof Gsap | null = null;
     let stop = () => {};
@@ -84,18 +82,18 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
       k = cam.w / W;
       el.setAttribute("viewBox", `${cam.x} ${cam.y} ${cam.w} ${cam.h}`);
       el.style.setProperty("--k", String(k));
-      for (const f of flakes) {
+      for (const f of dots) {
         if (!f.el) continue;
         if (f.o < 0.01) { f.el.style.display = "none"; continue; }
         f.el.style.display = "";
         f.el.style.opacity = String(f.o);
-        f.el.setAttribute("transform", `translate(${f.cx} ${f.cy + f.dy * k}) rotate(${f.rot}) scale(${(f.r * k) / 88})`);
+        f.el.setAttribute("transform", `translate(${f.cx} ${f.cy}) scale(${(f.r * k) / 88})`);
       }
     };
-    /** Where each flake rests and how big it is for a given view. Close ones push each other apart. */
+    /** Where each marker rests and how big it is for a given view. Close ones push each other apart. */
     const rest = (c: string | null, scale: number) => {
       const u = Math.min(1, Math.max(0.56, W / 720));
-      const set = flakes.filter((f) => (c ? f.s === c : f.sum)).map((f) => {
+      const set = dots.filter((f) => (c ? f.s === c : f.sum)).map((f) => {
         const n = c ? f.n : f.sum;
         return { f, n, x: f.x, y: f.y, r: (c ? 11 + 3.1 * Math.sqrt(Math.min(n, 150)) : 5.4 + 1.95 * Math.sqrt(n)) * u };
       });
@@ -120,11 +118,11 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
       let left = c ? 40 : W < 520 ? 5 : 11;
       [...set].sort((a, b) => b.n - a.n).forEach(({ f, x, y, r, n }) => {
         if (!left) return;
-        // A flake that holds several towns is named after the biggest, so say it covers more than that town
+        // A marker that holds several towns is named after the biggest, so say it covers more than that town
         const title = !c && n > f.n ? `${f.name} area` : f.name;
         const X = (x - to.x) / scale, Y = (y - to.y) / scale, text = `${title} ${n}`, w = text.length * size * 0.56 + 6, h = size * 1.35;
         const spots: Box[] = [[X + r + 3, Y - h / 2, 0, 0], [X - r - 3 - w, Y - h / 2, 0, 0], [X - w / 2, Y + r + 1, 0, 0], [X - w / 2, Y - r - 1 - h, 0, 0]];
-        // The busiest places always get a name, even if it has to cross a small flake
+        // The busiest places always get a name, even if it has to cross a small marker
         for (const [a, b, over] of n >= 30 ? [...spots, ...spots.map((t): Box => [t[0], t[1], 1, 0])] : spots) {
           const q: Box = [a, b, a + w, b + h];
           if (q[0] < 2 || q[1] < 2 || q[2] > W - 2 || q[3] > HH - 2 || taken.some((t) => (!over || t[2] - t[0] > 30) && q[0] < t[2] && q[2] > t[0] && q[1] < t[3] && q[3] > t[1])) continue;
@@ -149,7 +147,7 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
       const done = () => { name(set, c, to, scale); labels.current!.dataset.on = "1"; };
       if (jump || calm || !g) {
         Object.assign(cam, to);
-        for (const f of flakes) { const t = target.get(f.k); Object.assign(f, t ? { cx: t.x, cy: t.y, r: t.r, o: 1, dy: 0 } : { o: 0 }); }
+        for (const f of dots) { const t = target.get(f.k); Object.assign(f, t ? { cx: t.x, cy: t.y, r: t.r, o: 1 } : { o: 0 }); }
         draw(); done();
         return;
       }
@@ -168,33 +166,28 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
           cam.x = ax + (bx - ax) * p - cam.w / 2; cam.y = ay + (by - ay) * p - cam.h / 2;
         } }, 0);
       } else Object.assign(cam, to);
-      for (const f of flakes) {
+      for (const f of dots) {
         const t = target.get(f.k);
         const i = Math.max(0, set.indexOf(t!));
         if (!t) { tl.to(f, { o: 0, r: 0, duration: 0.35, ease: "power2.in" }, 0); continue; }
         if (first) {
-          Object.assign(f, { cx: t.x, cy: t.y, r: t.r, o: 0, dy: -HH * (0.35 + ((i * 37) % 50) / 100), rot: -140 - ((i * 53) % 120) });
-          const when = ((i * 29) % 70) / 60;
-          tl.to(f, { o: 1, duration: 0.3 }, when).to(f, { dy: 0, rot: 0, duration: 1.5, ease: "power2.out" }, when);
+          // They open in place, from north to south
+          Object.assign(f, { cx: t.x, cy: t.y, r: 0, o: 0 });
+          tl.to(f, { r: t.r, o: 1, duration: 0.55, ease: "power3.out" }, ((t.y - to.y) / to.h) * 0.7);
         } else if (f.o < 0.05) {
           // A town that was folded into a bigger one flies out of it
           const lead = find.get(f.lead || f.k)!;
-          Object.assign(f, { cx: lead.cx, cy: lead.cy, r: 0, dy: 0, rot: -120 });
-          tl.to(f, { cx: t.x, cy: t.y, r: t.r, o: 1, rot: 0, duration: 0.8, ease: "power3.out" }, (c ? 0.55 : 0.4) + Math.min(i, 9) * 0.035);
-        } else tl.to(f, { cx: t.x, cy: t.y, r: t.r, o: 1, dy: 0, rot: "+=60", duration: c ? 1.15 : 0.95, ease: "power3.inOut" }, 0);
+          Object.assign(f, { cx: lead.cx, cy: lead.cy, r: 0 });
+          tl.to(f, { cx: t.x, cy: t.y, r: t.r, o: 1, duration: 0.8, ease: "power3.out" }, (c ? 0.55 : 0.4) + Math.min(i, 9) * 0.035);
+        } else tl.to(f, { cx: t.x, cy: t.y, r: t.r, o: 1, duration: c ? 1.15 : 0.95, ease: "power3.inOut" }, 0);
       }
       stop = () => tl.kill();
-    };
-    const spin = (c: string | null) => {
-      if (!c || !g || calm || now) return;
-      const set = flakes.filter((f) => f.s === c && f.o > 0.5);
-      if (set.length) g.to(set, { rot: "+=60", duration: 0.9, ease: "power3.out", stagger: 0.03, onUpdate: draw });
     };
     const size = () => { W = el.clientWidth; HH = el.clientHeight; };
     size();
     Object.assign(cam, fit(HOME, false));
     draw();
-    engine.current = { go, spin };
+    engine.current = { go };
 
     const ro = new ResizeObserver(() => { const w = W, h = HH; size(); if (W && (Math.abs(W - w) > 1 || Math.abs(HH - h) > 1) && seen) go(now, true); else if (W && !seen) { Object.assign(cam, fit(HOME, false)); draw(); } });
     ro.observe(el);
@@ -254,7 +247,6 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
 
   const point = (c: string | null) => {
     setHot(c);
-    engine.current?.spin(c);
     const b = c && outline?.s.find((o) => o[0] === c)?.[2], el = svg.current, box = card.current;
     if (!b || !el || !box) return;
     const m = el.getScreenCTM()!, r = el.getBoundingClientRect();
@@ -297,7 +289,6 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
         <div className={s.sheet}>
           <svg ref={svg} viewBox={HOME.join(" ")} aria-hidden="true" data-ready={outline ? "" : undefined} onPointerLeave={() => { if (!open) setHot(null); hush(); }}>
             {outline && <>
-              <defs>{SHAPES.map((d, i) => <path key={i} id={`${id}-f${i}`} d={d} />)}</defs>
               <path className={s.side} d={land} />
               <g className={s.land}>
                 {outline.s.map(([c, d]) => (
@@ -318,11 +309,11 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
                   })}
                 </g>
               )}
-              <g className={s.flakes}>
-                {places.map((p, i) => (
-                  <g key={p.k} data-flake={p.k} data-ok={p.ok} data-dim={town && town !== p.k ? "" : undefined} style={{ display: "none" }} data-press={open === p.s ? "" : undefined}
+              <g className={s.dots}>
+                {places.map((p) => (
+                  <g key={p.k} data-dot={p.k} data-ok={p.ok} data-dim={town && town !== p.k ? "" : undefined} style={{ display: "none" }} data-press={open === p.s ? "" : undefined}
                     onClick={open === p.s ? () => setTown(town === p.k ? null : p.k) : undefined}>
-                    <circle r="112" /><use href={`#${id}-f${i % 6}`} />
+                    <circle r="112" /><circle className={s.disc} r="80" /><circle className={s.core} r="32" />
                   </g>
                 ))}
               </g>
@@ -346,10 +337,10 @@ export default function IndiaMap({ data, id = "map", as: H = "h2" }: { data: Map
           ) : (
             <div className={s.all}>
               <H id={`${id}-title`} className="title">Zoom in on your state</H>
-              <p className={s.say}>{data.onMap} internships, settled where the work is. Pick a state and its own map opens.</p>
+              <p className={s.say}>{data.onMap} internships, shown where the work is. Pick a state and its own map opens.</p>
               <ul className={s.key}>
-                <li><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d={SHAPES[1]} /></svg>Bigger flakes hold more internships</li>
-                <li data-ok=""><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d={SHAPES[2]} /></svg>Lime means at least one was checked on the official site</li>
+                <li><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle className={s.disc} r="80" /><circle className={s.core} r="32" /></svg>Bigger markers hold more internships</li>
+                <li data-ok=""><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle className={s.disc} r="80" /><circle className={s.core} r="32" /></svg>Lime means at least one was checked on the official site</li>
               </ul>
               <ul className={`${s.states} nums`} onPointerLeave={() => setHot(null)}>
                 {[...states].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).map((x) => (

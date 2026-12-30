@@ -52,7 +52,7 @@ const FAQ: [string, string][] = [
   ["Where do I actually apply?", "Each listing has an Apply button that opens its page on InternshipsHub in a new tab. Read the requirements there and follow the steps to the employer or institute. This site never asks you for money."],
   ["Which internships are paid?", `${LISTINGS.filter((x) => x.pay).length} of the ${LISTINGS.length} listings state a monthly figure in rupees. Use the stipend filter to see only those. Where a listing says the amount isn't stated, ask before you accept.`],
   ["Why are some listings hidden at first?", "They describe a kind of role in a city, such as SEO interns in Delhi, but don't name an employer. Switch them on above the list if you want to look through them."],
-  ["Are my saved internships private?", "Yes. Saved listings and statuses stay in this browser. There's no account, so clearing your browser data clears them too."],
+  ["Are my saved internships private?", "Yes. Without an account, saved listings and statuses stay in your browser. If you sign in, they are also kept in your account so you see them on every device, and nobody else can see them."],
 ];
 
 export default function Home() {

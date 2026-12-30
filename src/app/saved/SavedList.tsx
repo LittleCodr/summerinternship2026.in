@@ -8,6 +8,7 @@ import Crystal from "@/components/ui/Crystal";
 import SaveButton from "@/components/ui/SaveButton";
 import ui from "@/components/ui/ui.module.css";
 import Closes from "@/components/Closes";
+import { useAccount } from "@/lib/account";
 import { loadAll, useAll } from "@/lib/catalog-client";
 import { applyUrl, isDated, type Lite } from "@/lib/listing";
 import { clearShelf, setStatus, toast, useNow, useShelf, type Status } from "@/lib/shelf";
@@ -15,6 +16,7 @@ import s from "../pages.module.css";
 
 export default function SavedList() {
   const shelf = useShelf();
+  const { state, sync } = useAccount();
   const all = useAll();
   const ready = useNow() !== null;
   const [failed, setFailed] = useState(false);
@@ -79,7 +81,11 @@ export default function SavedList() {
           ))}
         </section>
       )}
-      <p className={s.fine}>This list is kept in this browser only. Clearing your browser data, or opening the site on another device, starts a new one.</p>
+      {state === "in" ? (
+        <p className={s.fine}>{sync === "failed" ? "Your latest changes are on this device but haven't reached your account yet. We'll keep trying." : "Synced with your account, so it's the same on every device you sign in on."} <Link className="link" href="/account">Your account</Link></p>
+      ) : (
+        <p className={s.fine}>This list is kept in this browser only. <Link className="link" href="/account">Sign in</Link> to have it on every device and get an email before things close.</p>
+      )}
     </>
   );
 }
