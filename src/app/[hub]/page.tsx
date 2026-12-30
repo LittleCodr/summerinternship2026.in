@@ -56,7 +56,7 @@ export default async function HubPage({ params }: Props) {
       path={`/${h.slug}`} h1={h.h1} lead={lead} items={items} img={(h.code && (photoForState(h.code) ?? items[0].img)) || photoForHub(h.slug)} hue={domainHue(field?.key || top)}
       crumbs={[{ name: "Home", href: "/" }]} note={note} noteTitle={h.group === "city" || h.group === "state" ? `Working in ${h.h1.replace("Internships in ", "")}` : "Before you apply"} related={related}
     >
-      {h.code && <p className={s.onMap}><Link href={`/#${h.slug.replace("internships-in-", "")}`} className="btn btn-line"><MapIcon className="icon" />See {h.h1.replace("Internships in ", "")} on the map</Link></p>}
+      {h.code && <p className={s.onMap}><Link href={`/internships-by-state#${h.slug.replace("internships-in-", "")}`} className="btn btn-line"><MapIcon className="icon" />See {h.h1.replace("Internships in ", "")} on the map</Link></p>}
     </ListPage>
   );
 }

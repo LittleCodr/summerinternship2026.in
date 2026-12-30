@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { LISTINGS } from "@/lib/catalog";
-import { CITIES, cityName } from "@/lib/cities";
+import { cityName } from "@/lib/cities";
 import { HUBS, tally } from "@/lib/hubs";
 import { formatDate } from "@/lib/listing";
 import { area, faces, H, ridge, trees, W } from "@/lib/ridges";
+import { mapData } from "@/lib/map";
 import type { FilmData } from "./film";
+import FilmMap from "./FilmMap";
 import HeroSearch from "./HeroSearch";
 import StageMotion from "./StageMotion";
 import s from "./Stage.module.css";
@@ -32,10 +33,8 @@ const road = (() => {
 /** Monday of the week a date falls in, as days since the epoch */
 const weekOf = (d: string) => { const n = Date.parse(`${d}T00:00:00Z`) / 86400000; return n - ((n + 3) % 7); };
 
-function filmData(): FilmData {
-  const counts = new Map(tally(LISTINGS, (x) => x.city));
-  const cities = CITIES.filter((c) => counts.has(c.key)).map((c) => ({ key: c.key, name: c.name, lat: c.lat, lng: c.lng, n: counts.get(c.key)! }));
-  const idx = new Map(cities.map((c, i) => [c.key, i]));
+function filmData(places: string[]): FilmData {
+  const spot = new Map(places.map((k, i) => [k, i]));
   const dated = LISTINGS.filter((x) => /^\d{4}-/.test(x.deadline));
   const starts = dated.map((x) => weekOf(x.deadline));
   const first = Math.min(...starts);
@@ -47,8 +46,8 @@ function filmData(): FilmData {
     n: week.filter((k) => k === i).length,
   }));
   return {
-    at: LISTINGS.map((x) => (x.mode === "Remote" ? -1 : (idx.get(x.city) ?? -2))),
-    week, cities, weeks,
+    at: LISTINGS.map((x) => (x.at ? spot.get(x.at.split(" ")[0]) ?? -1 : -1)),
+    week, weeks,
     hot: weeks.reduce((m, k, i) => (k.n > weeks[m].n ? i : m), 0),
   };
 }
@@ -57,19 +56,17 @@ const Lines = ({ children }: { children: string[] }) =>
   children.map((t, i) => <span key={i} className="rise" style={{ "--i": i } as React.CSSProperties}><span>{t}{" "}</span></span>);
 
 export default function Stage() {
-  const data = filmData();
+  const map = mapData();
+  const data = filmData(map.places.map((p) => p.k));
   const total = LISTINGS.length;
   const busiest = tally(LISTINGS.filter((x) => /^\d{4}-/.test(x.deadline)), (x) => x.deadline)[0];
   const cityHubs = HUBS.filter((h) => h.group === "city");
   const cityOptions = [{ value: "", label: "Anywhere" }, ...cityHubs.map((h) => { const key = h.slug.replace("internships-in-", ""); return { value: key, label: cityName(key), hint: String(LISTINGS.filter(h.test).length) }; })];
-  const named = [...data.cities].sort((a, b) => b.n - a.n);
-  const remote = data.at.filter((a) => a === -1).length;
-  const anywhere = data.at.filter((a) => a === -2).length;
-  const roadText = named.slice(0, 26).map((c) => `${c.name} ${c.n}`).join("\u2003");
+  const roadText = map.places.filter((p) => !p.k.startsWith("all-")).slice(0, 26).map((c) => `${c.name} ${c.n}`).join("\u2003");
   const svg = { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMax slice" } as const;
 
   return (
-    <StageMotion data={data}>
+    <StageMotion>
       <div className={s.view}>
         <div className={s.scene}>
           <div className={s.sun} aria-hidden="true" />
@@ -109,24 +106,13 @@ export default function Stage() {
         </div>
 
         <div className={s.film}>
-          <canvas aria-hidden="true" />
-          {named.filter((c) => c.n >= 8).map((c) => {
-            const hub = cityHubs.find((h) => h.slug === `internships-in-${c.key}`);
-            const inner = <>{c.name}<small className="nums">{c.n}</small></>;
-            return hub ? <Link key={c.key} href={`/${hub.slug}`} prefetch={false} className={s.city} data-city={c.key}>{inner}</Link> : <span key={c.key} className={s.city} data-city={c.key}>{inner}</span>;
-          })}
-          <Link href="/remote-internships" prefetch={false} className={s.city} data-city="remote">Remote<small className="nums">{remote}</small></Link>
-          {anywhere >= 8 && <span className={s.city} data-city="india">Several cities<small className="nums">{anywhere}</small></span>}
+          <FilmMap data={data} map={map} />
           <div className={s.caps}>
-            <div className={s.cap} data-cap>
+            <div className={s.cap} data-cap="0">
               <h2 className="title"><Lines>{["Every flake", "is one listing."]}</Lines></h2>
               <p>{total} of them, from {new Set(LISTINGS.map((x) => x.org)).size} institutes, ministries and companies.</p>
             </div>
-            <div className={s.cap} data-cap>
-              <h2 className="title"><Lines>{["They settle", "where the work is."]}</Lines></h2>
-              <p>{named[0].name} has the most, with {named[0].n}. {remote} can be done from home.</p>
-            </div>
-            <div className={s.cap} data-cap>
+            <div className={s.cap} data-cap="2">
               <h2 className="title"><Lines>{["Then the", "deadlines come."]}</Lines></h2>
               <p>One column for each week. {busiest[1]} close on {formatDate(busiest[0])} alone, so start there.</p>
             </div>
