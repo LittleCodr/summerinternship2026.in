@@ -20,6 +20,9 @@
 # production
 /build
 
+# written by scripts/listing-data.mjs before each build
+/public/listing-data/
+
 # misc
 .DS_Store
 *.pem

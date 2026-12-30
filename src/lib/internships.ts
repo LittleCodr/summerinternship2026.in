@@ -106,13 +106,13 @@ function inferIsPaid(stipend: string, stipendValue: number): boolean {
 
 function inferDurationBucket(duration?: string): EnrichedInternship["durationBucket"] {
   const d = (duration || "").toLowerCase();
-  if (d.includes("6 month") || d.includes("1 year") || d.includes("4-6")) {
-    return d.includes("6-") || d.includes("1 year") ? "6+ Months" : "3-6 Months";
-  }
-  if (d.includes("3-6") || d.includes("3 - 6") || d.includes("4-6") || d.includes("16 week")) {
+  if (d.includes("3-6") || d.includes("3 - 6") || d.includes("2-6") || d.includes("4-6") || d.includes("16 week")) {
     return "3-6 Months";
   }
-  if (d.includes("2 month") || d.includes("2-3") || d.includes("2 - 3") || d.includes("8-12") || d.includes("10-12") || d.includes("12 week") || d.includes("13 week") || d.includes("3 month")) {
+  if (d.includes("6 month") || d.includes("1 year")) {
+    return "6+ Months";
+  }
+  if (d.includes("2 month") || d.includes("2-3") || d.includes("2 - 3") || d.includes("6-12") || d.includes("8-12") || d.includes("10-12") || d.includes("12 week") || d.includes("13 week") || d.includes("3 month")) {
     return "2-3 Months";
   }
   return "4-8 Weeks";
@@ -123,23 +123,23 @@ function inferDomain(item: RawInternship): string {
   if (/(\bai\b|\bml\b|ai\/ml|ai & machine learning|machine learning|deep learning|llm|nlp|computer vision|genai)/.test(text)) {
     return "AI/ML";
   }
-  if (/(data science|data analyst|analytics|data engineer|big data)/.test(text)) {
+  if (/(data science|data analyst|analytics|data engineer|big data|\bmis\b|power bi|\bsql\b)/.test(text)) {
     return "Data Science";
   }
-  if (/(software|developer|frontend|backend|full stack|devops|cloud|cyber|sde|web|mobile|api|\bqa\b|\berp\b|python|react)/.test(text)) {
+  if (/(software|developer|frontend|backend|full stack|full-stack|devops|cloud|cyber|sde|web|mobile|api|\bqa\b|\berp\b|python|react|wordpress|no-code)/.test(text)) {
     return "Software & Web";
   }
-  if (/(hardware|embedded|vlsi|fpga|robotics|aerospace|mechanical|electrical|chemical|refinery|\bev\b|drone|satellite|nuclear)/.test(text)) {
+  if (/(hardware|embedded|vlsi|fpga|robotics|aerospace|mechanical|electrical|chemical|refinery|\bev\b|drone|satellite|nuclear|automotive|metallurgy|\bpcb\b|\biot\b|\bcad\b|naps|polytechnic|rail|metro)/.test(text)) {
     return "Hardware & Core";
   }
-  if (/(finance|accounting|consulting|actuarial|fintech|trading|economics|business|management|product|sales|partnerships|human resources|\bhr\b|talent acquisition|client relationship|operations|e-commerce|ecommerce|hospitality)/.test(text)) {
+  if (/(policy|law|legal|govt|ministry|governance|regulatory|court|judicial|tribunal|legislative|statutory|antitrust|parliamentary|urban governance|diplomacy)/.test(text)) {
+    return "Policy & Govt";
+  }
+  if (/(finance|accounting|bookkeeping|\btally\b|\bgst\b|consulting|actuarial|fintech|trading|economics|business|management|product|sales|partnerships|human resources|\bhr\b|talent acquisition|client relationship|operations|e-commerce|ecommerce|hospitality|shopify)/.test(text)) {
     return "Finance & Product";
   }
-  if (/(design|ui\/ux|\bux\b|fashion|jewellery|marketing|\bseo\b|social media|content|copywriting|video|communications|public relations|brand|influencer|media)/.test(text)) {
+  if (/(design|ui\/ux|\bux\b|fashion|jewellery|marketing|\bseo\b|social media|content|copywriting|video|audio|podcast|subtitling|translation|communications|public relations|brand|influencer|media|canva|figma)/.test(text)) {
     return "Design, Marketing & Media";
-  }
-  if (/(policy|law|legal|govt|ministry|governance|regulatory)/.test(text)) {
-    return "Policy & Govt";
   }
   return "Research & Science";
 }
@@ -235,10 +235,27 @@ export const ALL_INTERNSHIPS: EnrichedInternship[] = rawList.map((item) => {
     isCorporate,
     isSearchLead:
       Boolean(item.opportunityType && /search lead/i.test(item.opportunityType)) ||
-      /multiple local employers/i.test(item.organization),
+      // no named employer: "Multiple local employers", "IT Services & Software Development Company", "Digital Marketing & Creative Agency"
+      /multiple local employers|^it services & software development company$|^digital marketing & creative agency$/i.test(item.organization),
     orgSlug: slugifyOrg(item.organization),
   };
 });
+
+/**
+ * Some internships are in the data twice, once as "winter" and once as "summer", with the same role, dates and apply link.
+ * Lists show the first. The second page stays up, shows the first, and tells search engines so.
+ */
+export const DUPLICATE_OF = new Map<string, string>();
+{
+  const seen = new Map<string, string>();
+  for (const i of ALL_INTERNSHIPS) {
+    if (i.isSearchLead) continue;
+    const key = [i.organization, i.title, i.location, i.duration, i.stipend, i.deadline].join("|").toLowerCase();
+    const first = seen.get(key);
+    if (first) DUPLICATE_OF.set(i.id, first);
+    else seen.set(key, i.id);
+  }
+}
 
 export function getPlatformStats() {
   const orgs = new Set(ALL_INTERNSHIPS.map((i) => i.organization.trim()));
@@ -301,6 +318,11 @@ const ACADEMIC_KEYWORDS = [
   "ISRO",
   "C-DAC",
   "WII",
+  "(IIM)",
+  "XLRI",
+  "(TISS)",
+  "NLSIU",
+  "ICMR",
 ];
 
 function isInstituteOrg(org: string, items: EnrichedInternship[]): boolean {
@@ -310,17 +332,23 @@ function isInstituteOrg(org: string, items: EnrichedInternship[]): boolean {
   return items.some((i) => i.isIIT || i.isNIT || i.isIIIT);
 }
 
+let orgCache: OrganizationSummary[] | null = null;
+
 export function getAllOrganizations(): OrganizationSummary[] {
+  if (orgCache) return orgCache;
   const map = new Map<string, EnrichedInternship[]>();
   for (const item of ALL_INTERNSHIPS) {
-    const key = item.organization.trim();
+    if (DUPLICATE_OF.has(item.id)) continue;
+    // by slug, so "X (Y)" and "X, Y" share one page
+    const key = item.orgSlug;
     const list = map.get(key) || [];
     list.push(item);
     map.set(key, list);
   }
 
   const summaries: OrganizationSummary[] = [];
-  for (const [name, items] of map.entries()) {
+  for (const [slug, items] of map.entries()) {
+    const name = items[0].organization.trim();
     const inst = isInstituteOrg(name, items);
     let subType = "Enterprise & Tech";
     if (inst) {
@@ -335,7 +363,7 @@ export function getAllOrganizations(): OrganizationSummary[] {
     }
 
     summaries.push({
-      slug: slugifyOrg(name),
+      slug,
       name,
       kind: inst ? "institute" : "company",
       subType,
@@ -346,7 +374,8 @@ export function getAllOrganizations(): OrganizationSummary[] {
     });
   }
 
-  return summaries.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  orgCache = summaries.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return orgCache;
 }
 
 export function getInstitutes(): OrganizationSummary[] {
@@ -355,6 +384,12 @@ export function getInstitutes(): OrganizationSummary[] {
 
 export function getCompanies(): OrganizationSummary[] {
   return getAllOrganizations().filter((o) => o.kind === "company");
+}
+
+/** The directory an organisation's profile page lives in. Cards and breadcrumbs must agree with it. */
+export function orgHref(item: Pick<EnrichedInternship, "orgSlug">): string {
+  const org = getAllOrganizations().find((o) => o.slug === item.orgSlug);
+  return `/${org?.kind === "institute" ? "institutes" : "companies"}/${item.orgSlug}`;
 }
 
 export function getRelatedInternships(

@@ -1,106 +1,38 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ALL_LITE, DATA_UPDATED, LISTINGS } from "@/lib/catalog";
+import { formatDate } from "@/lib/listing";
+import { ORGS } from "@/lib/orgs";
+import { pageMeta } from "@/lib/site";
+import s from "../pages.module.css";
 
-import { useMemo } from "react";
-import { motion } from "framer-motion";
-import { Target, ShieldCheck, Globe, Snowflake } from "lucide-react";
-import { getPlatformStats } from "@/lib/internships";
+export const metadata: Metadata = pageMeta({
+  title: "About Winter Internships 2026",
+  description: "Who runs this site, where the internship listings come from, and what to check before you apply.",
+  path: "/about",
+});
 
 export default function About() {
-  const stats = useMemo(() => getPlatformStats(), []);
-
   return (
-    <main className="min-h-screen pt-32 pb-24 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#DCEBFA] mb-6 shadow-sm">
-            <Snowflake className="w-4 h-4 text-[#3986D8]" />
-            <span className="text-xs font-bold uppercase tracking-widest text-[#102D55]">
-              Our Genesis
-            </span>
-          </div>
-          <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#102D55] mb-5 tracking-tight">
-            The Standard for <span className="italic text-gradient">Elite Talent.</span>
-          </h1>
-          <p className="text-base sm:text-xl text-[#7188A5] max-w-2xl mx-auto font-medium leading-relaxed">
-            Bridging India&apos;s brightest minds with verified IIT, NIT, PSU, ministry, and corporate opportunities for the 2026 cycle.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          {[
-            {
-              icon: Target,
-              title: "High-Signal Curation",
-              desc: "Every listing is vetted for eligibility clarity, genuine application links, and real career value.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Transparency First",
-              desc: "Direct portal references, clear stipend bands, and actively updated deadlines across all 540+ roles.",
-            },
-            {
-              icon: Globe,
-              title: "National Reach",
-              desc: "From research labs at IIT Bombay and JNCASR to ministries in New Delhi and AI startups in Bengaluru.",
-            },
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              className="p-8 glass-frost rounded-3xl"
-            >
-              <div className="w-12 h-12 bg-[#EDF5FF] border border-[#DCEBFA] rounded-2xl flex items-center justify-center mb-5 text-[#3986D8]">
-                <item.icon className="w-6 h-6" />
-              </div>
-              <h2 className="text-xl font-bold text-[#102D55] mb-2">{item.title}</h2>
-              <p className="text-sm text-[#7188A5] leading-relaxed">{item.desc}</p>
-            </motion.div>
-          ))}
+    <main id="main" className="wrap page">
+      <h1 className="display" style={{ maxWidth: "14ch" }}>One list instead of forty tabs</h1>
+      <div className={s.two}>
+        <div className="prose" style={{ fontSize: "1.12rem" }}>
+          <p>Internships in India are scattered across department pages, ministry notices and careers sites. This site puts them in one place, so you can compare them by city, field, stipend and deadline.</p>
+          <h2>Where listings come from</h2>
+          <p>Each listing links to its page on InternshipsHub, where you&apos;ll find the application steps. Dates and stipends can change after a listing goes up, so check them with the institute or company before you apply.</p>
+          <h2>What we don&apos;t do</h2>
+          <p>We don&apos;t take applications, charge students or promise anyone a place. If someone asks you to pay for an internship you found here, don&apos;t. <Link className="link" href="/contact">Tell us instead</Link>.</p>
+          <h2>Who runs it</h2>
+          <p>LittleCodr, a small team working from Varanasi and Bengaluru.</p>
         </div>
-
-        <section className="bg-gradient-to-br from-[#102D55] to-[#09264B] p-8 sm:p-14 rounded-[36px] text-white shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-center">
-            <div className="lg:col-span-2 space-y-5">
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold">
-                Why we built WinterInternships.in
-              </h2>
-              <p className="text-[#DCEBFA]/85 text-sm sm:text-base leading-relaxed">
-                Traditional internship portals bury serious opportunities under noisy spam and expired links. We built a structured, real-time discovery engine spanning India&apos;s top academic institutes, government fellowships, PSUs, and technology companies.
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-4">
-                <div>
-                  <div className="text-3xl font-extrabold text-white">{stats.total}</div>
-                  <div className="text-xs text-[#DCEBFA]/70 font-medium">Verified Listings</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-extrabold text-white">{stats.uniqueOrganizations}</div>
-                  <div className="text-xs text-[#DCEBFA]/70 font-medium">Institutes & Companies</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-extrabold text-[#19B889]">2026</div>
-                  <div className="text-xs text-[#DCEBFA]/70 font-medium">Active Cycle</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 border border-white/15 rounded-3xl p-8 flex flex-col items-center justify-center text-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center mb-4">
-                <Snowflake className="w-9 h-9 text-[#DCEBFA]" />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#DCEBFA]/75">
-                LittleCodr Ecosystem
-              </span>
-            </div>
-          </div>
-        </section>
+        <dl className={`${s.panel} ${s.facts} nums`}>
+          <div><dt>Named openings</dt><dd>{LISTINGS.length}</dd></div>
+          <div><dt>Institutes and companies</dt><dd>{ORGS.length}</dd></div>
+          <div><dt>With a stated stipend</dt><dd>{LISTINGS.filter((x) => x.pay).length}</dd></div>
+          <div><dt>No named employer</dt><dd>{ALL_LITE.length - LISTINGS.length}</dd></div>
+          <div><dt>Last updated</dt><dd>{formatDate(DATA_UPDATED, true)}</dd></div>
+        </dl>
       </div>
     </main>
   );

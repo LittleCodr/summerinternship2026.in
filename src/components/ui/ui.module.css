@@ -1,0 +1,88 @@
+/* ---------- Liquid heart ---------- */
+.heart { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); background: color-mix(in oklch, var(--surface) 82%, transparent); border: 1px solid var(--line); transition: transform var(--fast) var(--out), border-color var(--fast); touch-action: manipulation; }
+.heart:hover { border-color: var(--line-strong); }
+.heart:active { transform: scale(0.9); }
+.heart svg { width: 24px; height: 24px; overflow: visible; }
+.outline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: stroke var(--base); }
+.liquid { fill: var(--heart); transform: translateY(27px); transition: transform 0.45s var(--in-out); }
+.heart[aria-pressed="true"] .liquid { transform: translateY(0); transition: transform 0.9s var(--spring); }
+.heart[aria-pressed="true"] .outline { stroke: var(--heart); }
+.wave { transform: translateX(0); }
+.heart[data-pop] .wave { animation: slosh 1.5s cubic-bezier(0.3, 0.6, 0.4, 1); }
+.heart[data-pop] svg { animation: pop 0.7s var(--spring); }
+@keyframes slosh { 0% { transform: translateX(-22px) rotate(-13deg); } 24% { transform: translateX(9px) rotate(10deg); } 46% { transform: translateX(-7px) rotate(-6deg); } 68% { transform: translateX(3px) rotate(3deg); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes pop { 0% { transform: scale(0.6); } }
+.wave { transform-origin: 12px 14px; }
+.bits { position: absolute; inset: 50%; pointer-events: none; }
+.bits i { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--heart); opacity: 0; }
+.heart[data-pop] .bits i { animation: bit 0.6s var(--out); }
+@keyframes bit { 0% { opacity: 1; transform: rotate(var(--a)) translateX(8px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(30px) scale(0.3); } }
+
+/* ---------- Apply: morphs while the new tab opens ---------- */
+.apply { overflow: hidden; }
+.apply .label, .apply .busy, .apply .done { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.45em; transition: opacity var(--base), filter var(--base), transform var(--slow) var(--out); }
+.stack { display: grid; place-items: center; }
+.apply .busy, .apply .done { opacity: 0; filter: blur(6px); transform: scale(0.8); }
+.apply[data-state="opening"] { pointer-events: none; }
+.apply[data-state="opening"] .label, .apply[data-state="opened"] .label { opacity: 0; filter: blur(6px); transform: scale(0.8); }
+.apply[data-state="opening"] .busy, .apply[data-state="opened"] .done { opacity: 1; filter: none; transform: none; }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid color-mix(in oklch, currentColor 28%, transparent); border-top-color: currentColor; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* ---------- Toggle: the knob stretches as it slides, then lands round ---------- */
+.toggle { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; font-weight: 540; touch-action: manipulation; }
+.track { position: relative; width: 50px; height: 30px; border-radius: 15px; background: color-mix(in oklch, var(--ink) 20%, transparent); transition: background-color var(--base); flex: none; }
+.knob { position: absolute; top: 3px; bottom: 3px; left: 3px; right: 23px; border-radius: 12px; background: white; box-shadow: 0 1px 3px oklch(0.2 0.05 252 / 0.35); transition: left 0.2s var(--out), right 0.42s var(--out); }
+.toggle[aria-checked="true"] .track { background: var(--main); }
+.toggle[aria-checked="true"] .knob { left: 23px; right: 3px; transition: right 0.2s var(--out), left 0.42s var(--out); }
+
+/* ---------- Tabs: the front edge moves first, the back catches up ---------- */
+.tabs { position: relative; display: inline-flex; padding: 5px; border-radius: 27px; background: color-mix(in oklch, var(--ink) 7%, transparent); }
+.tabs button { position: relative; z-index: 1; height: 44px; padding: 0 1.05em; border-radius: 22px; font-weight: 560; white-space: nowrap; color: var(--muted); transition: color var(--base); touch-action: manipulation; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { color: var(--bg); }
+.pill { position: absolute; top: 5px; bottom: 5px; border-radius: 22px; background: var(--ink); }
+.pill[data-dir="1"] { transition: right 0.24s var(--out), left 0.5s var(--out); }
+.pill[data-dir="-1"] { transition: left 0.24s var(--out), right 0.5s var(--out); }
+.tabs em { font-style: normal; opacity: 0.62; margin-left: 0.4em; font-size: 0.88em; }
+
+/* ---------- Hold to confirm ---------- */
+.hold { overflow: hidden; border-color: color-mix(in oklch, var(--urgent) 45%, transparent); color: var(--urgent); user-select: none; -webkit-touch-callout: none; }
+.hold::before { content: attr(data-label); position: absolute; inset: -1px; display: grid; place-items: center; background: var(--urgent); color: var(--bg); clip-path: inset(0 100% 0 0); transition: clip-path 0.3s var(--out); }
+.hold[data-holding]::before { clip-path: inset(0); transition: clip-path 1.1s linear; }
+
+/* ---------- Magnetic ---------- */
+.magnet { display: inline-block; transition: transform 0.6s var(--spring); }
+.magnet > * { transition: transform 0.6s var(--spring), background-color var(--fast); }
+.magnet[data-on], .magnet[data-on] [data-lean] { transition: transform 0.12s linear; }
+.magnet { transform: translate(calc(var(--mx, 0) * 1px), calc(var(--my, 0) * 1px)); }
+.magnet [data-lean] { display: inline-flex; align-items: center; gap: 0.5em; transform: translate(calc(var(--mx, 0) * 0.6px), calc(var(--my, 0) * 0.6px)); transition: transform 0.6s var(--spring); }
+
+/* ---------- Menu: grows from the button that opened it ---------- */
+.trigger { display: inline-flex; align-items: center; gap: 0.45em; height: 44px; padding: 0 0.9em 0 1.05em; border-radius: 22px; border: 1px solid var(--line-strong); font-weight: 540; white-space: nowrap; transition: border-color var(--fast), background-color var(--fast); touch-action: manipulation; }
+.trigger:hover { border-color: var(--ink); }
+.trigger[data-set] { background: color-mix(in oklch, var(--main) 14%, transparent); border-color: color-mix(in oklch, var(--main) 55%, transparent); }
+.trigger svg { transition: transform var(--base) var(--out); }
+.trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.menu { position: fixed; z-index: 80; min-width: 220px; max-width: calc(100vw - 24px); max-height: min(420px, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 20px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-lift); animation: grow 0.34s var(--out); }
+.menu[data-closing] { animation: shrink 0.16s ease-in forwards; }
+@keyframes grow { from { opacity: 0; transform: scale(0.72); filter: blur(4px); } }
+@keyframes shrink { to { opacity: 0; transform: scale(0.88); } }
+.menu [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 1.2em; width: 100%; min-height: 44px; padding: 0 0.9em; border-radius: 14px; text-align: left; font-weight: 500; cursor: pointer; }
+.menu [role="option"][data-active] { background: color-mix(in oklch, var(--ink) 8%, transparent); }
+.menu [role="option"][aria-selected="true"] { font-weight: 640; }
+.menu small { color: var(--muted); font-size: 0.88rem; font-weight: 480; }
+
+/* ---------- Link preview: follows the pointer and swings with its speed ---------- */
+.preview { position: fixed; z-index: 60; left: 0; top: 0; width: 300px; pointer-events: none; will-change: transform; }
+.previewCard { padding: 10px; border-radius: var(--r-lg); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-lift); opacity: 0; transform: scale(0.8); transform-origin: 0 100%; transition: opacity 0.18s, transform 0.4s var(--out); }
+.preview[data-show] .previewCard { opacity: 1; transform: none; }
+@media (hover: none) { .preview { display: none; } }
+
+/* ---------- Skeleton handoff: the shimmer uncovers the text ---------- */
+.handoff { position: relative; }
+.bones { display: grid; gap: 12px; }
+.bones i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(100deg, var(--sunk) 35%, color-mix(in oklch, var(--main) 22%, var(--sunk)) 50%, var(--sunk) 65%) 0 0 / 300% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.reveal { -webkit-mask: linear-gradient(100deg, #000 40%, oklch(0 0 0 / 0.25) 50%, transparent 60%) 0 0 / 300% 100%; mask: linear-gradient(100deg, #000 40%, oklch(0 0 0 / 0.25) 50%, transparent 60%) 0 0 / 300% 100%; animation: wipe 0.8s var(--in-out) both; }
+@keyframes wipe { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }

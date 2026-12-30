@@ -1,0 +1,9 @@
+.status { border-top: 1px solid var(--line); padding-top: 16px; }
+.status p { margin-bottom: 8px; color: var(--muted); font-size: 0.95rem; }
+.bar { position: fixed; z-index: 60; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: none; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-lift); transition: transform 0.45s var(--out), visibility 0.45s; }
+.bar:not([data-show]) { transform: translateY(140%); visibility: hidden; }
+.bar p { min-width: 0; line-height: 1.25; }
+.bar p > b, .bar p > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar b { font-weight: 600; }
+.bar p span { color: var(--muted); font-size: 0.92rem; }
+@media (max-width: 940px) { .bar { display: flex; } }

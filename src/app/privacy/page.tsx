@@ -1,78 +1,29 @@
 import type { Metadata } from "next";
-import { Shield } from "lucide-react";
+import Legal from "@/components/Legal";
+import { pageMeta, SUPPORT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Winter Internships 2026",
-  description: "Privacy Policy for Winter Internships 2026 (summerinternship2026.in).",
-  alternates: { canonical: "https://summerinternship2026.in/privacy" },
-};
+export const metadata: Metadata = pageMeta({ title: "Privacy Policy | Winter Internships 2026", description: "Privacy Policy for Winter Internships 2026 (summerinternship2026.in).", path: "/privacy" });
 
 export default function Privacy() {
-  const lastUpdated = "December 13, 2026";
-
   return (
-    <main className="min-h-screen pt-32 pb-20 px-4 sm:px-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="glass-frost rounded-[32px] p-8 md:p-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EDF5FF] border border-[#DCEBFA] mb-6">
-            <Shield className="w-4 h-4 text-[#3986D8]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#102D55]">Legal</span>
-          </div>
-
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#102D55] mb-2">
-            Privacy Policy
-          </h1>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7188A5] mb-12">
-            Updated {lastUpdated}
-          </p>
-
-          <div className="space-y-10 text-[#102D55]/85 text-sm sm:text-base leading-relaxed">
-            <section>
-              <h2 className="text-xl font-bold text-[#102D55] mb-3">1. Overview</h2>
-              <p>
-                At Winter Internships 2026 (summerinternship2026.in), your privacy is our priority. This policy outlines how we handle information when you use our discovery platform. We collect minimal telemetry to improve search relevance and performance.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-bold text-[#102D55] mb-3">2. Information Collection</h2>
-              <p>
-                No account is required to browse internship listings. Saved opportunities, application statuses, and local profile preferences are stored locally in your browser. Aggregate analytics may track:
-              </p>
-              <ul className="list-disc ml-6 mt-3 space-y-1.5">
-                <li>Search queries and category filter usage</li>
-                <li>Browser type and device viewport for responsiveness</li>
-                <li>Application link click metrics</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-bold text-[#102D55] mb-3">3. External Links</h2>
-              <p>
-                Our platform links to official institute portals and verified application pages. We are not responsible for the privacy practices of external websites.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-bold text-[#102D55] mb-3">4. Local Storage & Cookies</h2>
-              <p>
-                We use local browser storage and essential cookies to retain saved opportunities, recently viewed listings, and alert preferences.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-bold text-[#102D55] mb-3">5. Contact Us</h2>
-              <p>
-                Questions about this Privacy Policy? Contact{" "}
-                <a href="mailto:support@summerinternship2026.in" className="text-[#3986D8] font-bold underline">
-                  support@summerinternship2026.in
-                </a>
-                .
-              </p>
-            </section>
-          </div>
-        </div>
-      </div>
-    </main>
+    <Legal title="Privacy" updated="30 December 2026">
+      <h2>Overview</h2>
+      <p>You can browse every listing without an account. This policy explains what is kept in your browser, what is measured, and which other companies are involved.</p>
+      <h2>What stays in your browser</h2>
+      <p>Saved internships, application statuses, recently viewed listings and your light or dark setting are stored locally in your browser. They are not sent to us, and clearing your browser data removes them.</p>
+      <h2>What we measure</h2>
+      <p>We use Google Analytics for Firebase to see how the site is used. It may set cookies and records:</p>
+      <ul>
+        <li>Search queries and filter use</li>
+        <li>Browser type and screen size</li>
+        <li>Clicks on Apply, Save and Share</li>
+      </ul>
+      <h2>Advertising</h2>
+      <p>The site loads Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can turn off personalised ads in <a className="link" href="https://myadcenter.google.com" rel="noopener">Google&apos;s My Ad Center</a>.</p>
+      <h2>External links</h2>
+      <p>Apply buttons open InternshipsHub, and pages there may link on to institutes and employers. We are not responsible for the privacy practices of external websites.</p>
+      <h2>Contact</h2>
+      <p>Questions about this policy? Email <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+    </Legal>
   );
 }

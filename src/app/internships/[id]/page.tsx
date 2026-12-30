@@ -1,218 +1,186 @@
-import { Metadata } from "next";
-import { AlertCircle } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import InternshipDetailContent from "@/components/InternshipDetailContent";
-import { ALL_INTERNSHIPS, getRelatedInternships } from "@/lib/internships";
+import { notFound } from "next/navigation";
+import { ViewTransition, type CSSProperties } from "react";
+import { cardStyles, Row } from "@/components/Card";
+import Closes from "@/components/Closes";
+import { AddToCalendar, ApplyBar, RecordView, Share, StatusPicker } from "@/components/ListingTools";
+import Rich from "@/components/Rich";
+import ApplyButton from "@/components/ui/ApplyButton";
+import Crystal from "@/components/ui/Crystal";
+import SaveButton from "@/components/ui/SaveButton";
+import { byDeadline, LISTINGS, monthlyRupees, toLite } from "@/lib/catalog";
+import { cityName } from "@/lib/cities";
+import { HUBS, median, rupees } from "@/lib/hubs";
+import { ALL_INTERNSHIPS, DUPLICATE_OF, getRelatedInternships, type EnrichedInternship } from "@/lib/internships";
+import { applyUrl, DOMAINS, domainHue, formatDate, isDated, type Lite } from "@/lib/listing";
+import { jsonLd, pageMeta, SITE_URL } from "@/lib/site";
+import s from "./page.module.css";
 
-// Cloudflare Edge Runtime Fix
-export const runtime = "edge";
+type Props = { params: Promise<{ id: string }> };
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+// Every listing is built ahead of time. Anything else is a real 404, not a page that says "not found" with a 200.
+export const dynamicParams = false;
+export const generateStaticParams = () => ALL_INTERNSHIPS.map((i) => ({ id: i.id }));
+
+const find = (id: string) => ALL_INTERNSHIPS.find((i) => i.id === (DUPLICATE_OF.get(id) ?? id));
+const named = (x: Lite) => (x.title.toLowerCase().includes(x.org.toLowerCase()) || !x.orgHref ? x.title : `${x.title} at ${x.org}`);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  const internship = ALL_INTERNSHIPS.find((i) => i.id === id);
+  const item = find((await params).id);
+  if (!item) return {};
+  const id = item.id;
+  const x = toLite(item);
+  const base = item.isSearchLead ? `${x.title}, ${x.loc}` : named(x);
+  // Same role in two cities: the city is what tells the pages apart.
+  const twin = !item.isSearchLead && LISTINGS.some((y) => y.id !== id && y.orgHref === x.orgHref && y.title === x.title);
+  const tail = twin ? `, ${x.city ? cityName(x.city) : x.loc}` : [": Stipend, Eligibility, Deadline", ": Stipend & Deadline", " 2026–27"].find((t) => (base + t).length <= 62) || "";
+  const description = `${named(x)}, ${x.loc}. ${x.stipend}, ${x.dur.toLowerCase()}, ${isDated(x.deadline) ? `apply by ${formatDate(x.deadline, true)}` : "open until filled"}. See who can apply, what you'll do and how to apply.`;
+  return pageMeta({ title: base + tail, description, path: `/internships/${id}`, type: "article", noindex: item.isSearchLead });
+}
 
-  if (!internship) {
-    return {
-      title: "Internship Not Found | Winter Internships 2026",
-    };
-  }
-
-  const title = `${internship.title} at ${internship.organization} | Winter Internships 2026`;
-  const description = `Apply for ${internship.title} at ${internship.organization} (${internship.location}, ${internship.normalizedWorkMode}). Duration: ${internship.normalizedDuration}, Stipend: ${internship.stipend}. Deadline: ${internship.deadline}.`;
-
-  const isValidDate = (d?: string) => Boolean(d && !isNaN(Date.parse(d)));
-
+/** JobPosting for Google Jobs. Only facts that are in the data: no invented logo, and no directApply, since applying happens elsewhere. */
+function jobPosting(item: EnrichedInternship, x: Lite) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (item.isSearchLead || !item.datePosted || Number.isNaN(Date.parse(item.datePosted))) return null;
+  if (isDated(item.deadline) && item.deadline.slice(0, 10) < today) return null;
+  const esc = (t: string) => t.replace(/\*\*/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const description = (item.contentBlocks || []).map((b) =>
+    `<h3>${esc(b.title)}</h3>${b.content ? `<p>${esc(b.content)}</p>` : ""}${b.list ? `<ul>${b.list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`).join("");
+  const places = item.location.replace(/\(.*?\)/g, "").split(/\s*\/\s*|\s*&\s*/).map((p) => p.trim()).filter((p) => p && !/remote|virtual|hybrid|india$|multiple|various|across/i.test(p.replace(/,\s*india$/i, "")));
+  const jobLocation = places.map((p) => {
+    const [city, region] = p.split(/,\s*/);
+    return { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: city, ...(region && !/india/i.test(region) ? { addressRegion: region } : {}), addressCountry: "IN" } };
+  });
+  const nums = monthlyRupees(item) && /month/i.test(item.stipend) ? (item.stipend.match(/\d[\d,]*/g) || []).map((n) => +n.replace(/,/g, "")).filter((n) => n >= 500) : [];
   return {
-    title,
-    description,
-    alternates: {
-      canonical: `https://summerinternship2026.in/internships/${id}`,
-    },
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      publishedTime: isValidDate(internship.datePosted)
-        ? new Date(internship.datePosted!).toISOString()
-        : undefined,
-      modifiedTime: isValidDate(internship.updatedAt)
-        ? new Date(internship.updatedAt!).toISOString()
-        : undefined,
-      url: `https://summerinternship2026.in/internships/${id}`,
-      siteName: "Winter Internships 2026",
-      images: [
-        {
-          url: "/images/winter-aurora.jpg",
-          width: 1200,
-          height: 675,
-          alt: `${internship.organization} Internship`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    "@context": "https://schema.org", "@type": "JobPosting",
+    title: x.title, description: description || esc(item.shortDescription), datePosted: item.datePosted.slice(0, 10),
+    ...(isDated(item.deadline) ? { validThrough: `${item.deadline.slice(0, 10)}T23:59:59+05:30` } : {}),
+    employmentType: "INTERN",
+    identifier: { "@type": "PropertyValue", name: x.org, value: item.id },
+    hiringOrganization: { "@type": "Organization", name: x.org },
+    ...(jobLocation.length ? { jobLocation } : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "IN" } } }),
+    ...(x.mode === "Remote" ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } } : {}),
+    ...(nums.length ? { baseSalary: { "@type": "MonetaryAmount", currency: "INR", value: { "@type": "QuantitativeValue", ...(nums.length > 1 ? { minValue: Math.min(...nums), maxValue: Math.max(...nums) } : { value: nums[0] }), unitText: "MONTH" } } } : {}),
   };
 }
 
-export default async function InternshipDetailPage({ params }: Props) {
-  const { id } = await params;
-  const internship = ALL_INTERNSHIPS.find((i) => i.id === id);
-
-  if (!internship) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EDF5FF] px-6">
-        <div className="text-center glass-frost rounded-3xl p-10 max-w-md">
-          <AlertCircle className="w-14 h-14 text-[#3986D8] mx-auto mb-4" />
-          <h1 className="font-serif text-2xl font-bold text-[#102D55] mb-2">
-            Internship Not Found
-          </h1>
-          <p className="text-sm text-[#7188A5] mb-7">
-            The opportunity you&apos;re looking for might have been moved or updated.
-          </p>
-          <Link
-            href="/"
-            className="frost-pill-btn px-7 py-3 rounded-full font-semibold inline-block text-sm"
-          >
-            Back to Discovery
-          </Link>
-        </div>
-      </div>
-    );
+/** What this listing looks like next to the others. Worked out from the data, so it is different for each one. */
+function context(x: Lite): string[] {
+  const out: string[] = [];
+  const field = LISTINGS.filter((y) => y.domain === x.domain);
+  const pays = field.filter((y) => y.pay).map((y) => y.pay);
+  const short = DOMAINS.find((d) => d.key === x.domain)?.short || x.domain;
+  const mid = median(pays);
+  if (x.pay && pays.length > 5) {
+    const under = Math.round((pays.filter((p) => p < x.pay).length / pays.length) * 100);
+    out.push(x.pay > mid
+      ? `The top figure, ${rupees(x.pay)} a month, is above the usual ${rupees(mid)} for ${short} roles here. It beats ${under}% of those that state an amount.`
+      : x.pay === mid ? `The top figure, ${rupees(x.pay)} a month, is the usual amount for ${short} roles here.`
+      : `The top figure, ${rupees(x.pay)} a month, is below the usual ${rupees(mid)} for ${short} roles here, so weigh it against what you'd learn.`);
+  } else if (!x.pay && pays.length > 5) out.push(`No monthly rupee figure is given. ${short} roles here that do state one usually pay about ${rupees(mid)}.`);
+  if (isDated(x.deadline)) {
+    const same = field.filter((y) => y.deadline === x.deadline && y.id !== x.id).length;
+    if (same) out.push(`${same} other ${short} ${same === 1 ? "role closes" : "roles close"} on the same day, ${formatDate(x.deadline)}. If you're applying to several, do this one early.`);
   }
-
-  const related = getRelatedInternships(internship, 3);
-
-  const fullDescription =
-    internship.contentBlocks
-      ?.map(
-        (block) =>
-          `${block.content ? `<p>${block.content}</p>` : ""}${
-            block.list
-              ? `<ul>${block.list.map((l) => `<li>${l}</li>`).join("")}</ul>`
-              : ""
-          }`
-      )
-      .join("") || `${internship.title} opportunity at ${internship.organization}`;
-
-  const isValidDate = (d?: string) => Boolean(d && !isNaN(Date.parse(d)));
-
-  const validThrough = isValidDate(internship.deadline)
-    ? new Date(
-        internship.deadline.includes("T")
-          ? internship.deadline
-          : `${internship.deadline}T23:59:59Z`
-      ).toISOString()
-    : undefined;
-
-  const datePosted = isValidDate(internship.datePosted)
-    ? new Date(internship.datePosted!).toISOString()
-    : new Date().toISOString();
-
-  // Google JobPosting Schema
-  const jobSchema: Record<string, unknown> = {
-    "@context": "https://schema.org/",
-    "@type": "JobPosting",
-    title: internship.title,
-    description: fullDescription,
-    datePosted,
-    employmentType: "INTERN",
-    hiringOrganization: {
-      "@type": "Organization",
-      name: internship.organization,
-      sameAs:
-        internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL"
-          ? internship.applyUrl
-          : "https://summerinternship2026.in",
-      logo: "https://summerinternship2026.in/logo.svg",
-    },
-    jobLocation: {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: internship.location,
-        addressCountry: "IN",
-      },
-    },
-  };
-
-  if (validThrough) {
-    jobSchema["validThrough"] = validThrough;
+  if (x.city) {
+    const here = LISTINGS.filter((y) => y.city === x.city && y.id !== x.id).length;
+    if (here) out.push(`${here} more ${here === 1 ? "listing is" : "listings are"} in or near ${cityName(x.city)}, which helps if you're planning to stay there.`);
   }
+  return out;
+}
 
-  if (internship.normalizedWorkMode === "Remote") {
-    jobSchema["jobLocationType"] = "TELECOMMUTE";
-    jobSchema["applicantLocationRequirements"] = {
-      "@type": "Country",
-      name: "India",
-    };
-  }
-
-  if (internship.stipendValue > 0 && internship.isPaid) {
-    jobSchema["baseSalary"] = {
-      "@type": "MonetaryAmount",
-      currency: "INR",
-      value: {
-        "@type": "QuantitativeValue",
-        value: internship.stipendValue,
-        unitText: "MONTH",
-      },
-    };
-  }
-
-  if (internship.applyUrl && internship.applyUrl !== "WAITING_FOR_URL") {
-    jobSchema["directApply"] = true;
-  }
-
-  // BreadcrumbList Schema
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://summerinternship2026.in",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: internship.organization,
-        item: `https://summerinternship2026.in/${
-          internship.isIIT || internship.isNIT || internship.isIIIT
-            ? "institutes"
-            : "companies"
-        }/${internship.orgSlug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: internship.title,
-        item: `https://summerinternship2026.in/internships/${internship.id}`,
-      },
-    ],
-  };
+export default async function InternshipPage({ params }: Props) {
+  const item = find((await params).id);
+  if (!item) notFound();
+  const id = item.id;
+  const x = toLite(item);
+  const lead = item.isSearchLead;
+  const job = jobPosting(item, x);
+  const href = applyUrl(x);
+  const same = LISTINGS.filter((y) => y.orgHref === x.orgHref && y.id !== id && !lead).sort(byDeadline);
+  const related = getRelatedInternships(item, 24).map(toLite).filter((y) => y.orgHref !== x.orgHref && !y.flags.includes("l")).slice(0, 6);
+  const hubs = lead ? [] : HUBS.filter((h) => h.test(x)).slice(0, 5);
+  const dir = x.orgHref.startsWith("/institutes") ? { name: "Institutes", href: "/institutes" } : { name: "Companies", href: "/companies" };
+  const notes = lead ? [] : context(x);
+  const crumbs = [{ name: "Home", href: "/" }, ...(lead ? [] : [dir, { name: x.org, href: x.orgHref }])];
+  const apply = <ApplyButton id={id} title={x.title} org={x.org} href={href} label={lead ? "See openings" : "Apply"} />;
 
   return (
-    <>
-      {!internship.isSearchLead && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }}
-        />
+    <main id="main" className={`wrap ${s.page}`} style={{ "--h": domainHue(x.domain) } as CSSProperties}>
+      {job && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(job)} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        itemListElement: [...crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.href}` })), { "@type": "ListItem", position: crumbs.length + 1, name: x.title }],
+      })} />
+      <RecordView id={id} />
+
+      <header className={s.plate}>
+        <div className={s.flake}><ViewTransition name={`flake-${id}`} default="none" share="auto"><Crystal seed={id} width={2.2} /></ViewTransition></div>
+        <nav aria-label="Breadcrumb" className={s.crumbs}>
+          <ol>{crumbs.map((c) => <li key={c.href}><Link href={c.href} prefetch={false}>{c.name}</Link></li>)}</ol>
+        </nav>
+        <div>
+          <h1>{x.title}</h1>
+          <p className={s.org}>{lead ? x.org : <Link href={x.orgHref}>{x.org}</Link>}<span>{x.loc}</span></p>
+        </div>
+      </header>
+
+      <div className={s.cols}>
+        <div className={s.main}>
+          {lead && <p className={s.lead}>No employer is named for this one. The button takes you to a page about local employers who may be hiring for this kind of role.</p>}
+          <div className={`prose ${s.text}`}>
+            {(item.contentBlocks || []).map((b, i) => (
+              <section key={i}>
+                <h2>{b.title.replace(/ & Verification$/, "")}</h2>
+                {b.content && <p><Rich text={b.content} /></p>}
+                {b.list && <ul>{b.list.map((l, j) => <li key={j}><Rich text={l} /></li>)}</ul>}
+              </section>
+            ))}
+            {!item.contentBlocks?.length && <p>{item.shortDescription}</p>}
+            {notes.length > 0 && <section><h2>How it compares</h2>{notes.map((n) => <p key={n}>{n}</p>)}</section>}
+            {!lead && (
+              <section>
+                <h2>Before you apply</h2>
+                <p>The Apply button opens this listing on InternshipsHub, where the steps to reach {x.org} are. Check the dates and stipend against {x.org}&apos;s own site, because they can change after a listing goes up. No genuine internship asks you to pay to join.</p>
+              </section>
+            )}
+          </div>
+        </div>
+
+        <aside className={s.side} aria-label="Key facts and actions">
+          <p className={`${s.pay} nums`}>{x.stipend}</p>
+          <dl className="nums">
+            <div><dt>Apply by</dt><dd>{formatDate(x.deadline, true)} <Closes deadline={x.deadline} className={s.closes} /></dd></div>
+            <div><dt>Length</dt><dd>{x.dur}</dd></div>
+            <div><dt>Work mode</dt><dd>{x.mode}</dd></div>
+            <div><dt>Open to</dt><dd>{x.elig === "All / Open" ? "All students" : `${x.elig}s`}</dd></div>
+            <div><dt>Field</dt><dd>{DOMAINS.find((d) => d.key === x.domain)?.short || x.domain}</dd></div>
+            {x.posted && <div><dt>Posted</dt><dd>{formatDate(x.posted, true)}</dd></div>}
+          </dl>
+          <div className={s.go}>{apply}<SaveButton id={id} title={x.title} /></div>
+          <div className={s.tools}>
+            {isDated(x.deadline) && <AddToCalendar title={named(x)} deadline={x.deadline.slice(0, 10)} path={`/internships/${id}`} />}
+            <Share title={named(x)} />
+          </div>
+          <StatusPicker id={id} title={x.title} />
+        </aside>
+      </div>
+
+      {same.length > 0 && (
+        <section className={s.more} aria-labelledby="same">
+          <h2 id="same" className="title">More at {x.org}</h2>
+          <ul className={cardStyles.rows}>{same.slice(0, 6).map((y) => <Row key={y.id} x={y} />)}</ul>
+          {same.length > 6 && <Link className="btn btn-line" href={x.orgHref}>All {same.length + 1} at {x.org}</Link>}
+        </section>
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <InternshipDetailContent internship={internship} related={related} />
-    </>
+      <section className={s.more} aria-labelledby="like">
+        <h2 id="like" className="title">Similar internships</h2>
+        <ul className={cardStyles.rows}>{related.map((y) => <Row key={y.id} x={y} />)}</ul>
+        {hubs.length > 0 && <div className={s.hubs}>{hubs.map((h) => <Link key={h.slug} href={`/${h.slug}`} prefetch={false} className="btn btn-line btn-sm">{h.h1}</Link>)}</div>}
+      </section>
+      <ApplyBar title={x.title} pay={x.stipend}>{apply}</ApplyBar>
+    </main>
   );
 }

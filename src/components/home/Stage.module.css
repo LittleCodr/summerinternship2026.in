@@ -1,0 +1,89 @@
+/* The stage is one sticky viewport. Scrolling pushes the camera in, the sun opens, and the snow film plays. */
+.stage { position: relative; height: 470vh; background: var(--dark); }
+.view { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+
+.scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(in oklch 180deg, oklch(0.76 0.095 250), oklch(0.89 0.045 245) 46%, oklch(0.965 0.045 115) 74%); }
+:root[data-theme="dark"] .scene { background: linear-gradient(in oklch 180deg, oklch(0.2 0.05 258), oklch(0.32 0.08 254) 50%, oklch(0.5 0.08 230) 78%); }
+.layer { position: absolute; inset: 0; will-change: transform; transform-origin: 71% 42%; }
+.layer svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sun { position: absolute; left: 71%; top: 38%; width: clamp(92px, 10.5vw, 170px); aspect-ratio: 1; margin: calc(clamp(92px, 10.5vw, 170px) / -2); border-radius: 50%; background: oklch(0.985 0.075 118); box-shadow: 0 0 0 26px oklch(0.985 0.075 118 / 0.2), 0 0 0 64px oklch(0.985 0.075 118 / 0.12), 0 0 140px 60px oklch(0.985 0.075 118 / 0.45); }
+:root[data-theme="dark"] .sun { background: oklch(0.95 0.02 240); box-shadow: 0 0 0 26px oklch(0.95 0.02 240 / 0.07), 0 0 0 64px oklch(0.95 0.02 240 / 0.04), 0 0 120px 40px oklch(0.8 0.06 240 / 0.25); }
+
+.f1 { fill: oklch(0.83 0.05 248); }
+.f2 { fill: oklch(0.985 0.008 240); } .f2s { fill: url(#shade2); }
+.f3 { fill: oklch(0.63 0.13 252); } .f3s { fill: url(#shade3); }
+.f4 { fill: oklch(0.44 0.105 252); }
+.f5 { fill: var(--dark); }
+:root[data-theme="dark"] .f1 { fill: oklch(0.37 0.07 250); }
+:root[data-theme="dark"] .f2 { fill: oklch(0.7 0.05 248); }
+:root[data-theme="dark"] .f3 { fill: oklch(0.38 0.09 253); }
+:root[data-theme="dark"] .f4 { fill: oklch(0.275 0.065 253); }
+:root[data-theme="dark"] .f5 { fill: oklch(0.18 0.04 254); }
+
+.road { font-size: 21px; font-weight: 560; font-stretch: 116%; fill: oklch(0.99 0.01 240 / 0.92); letter-spacing: 0.01em; }
+@media (max-width: 760px) { .road { font-size: 30px; } }
+
+.head { position: absolute; left: 0; right: 0; top: clamp(104px, 17vh, 176px); will-change: transform, opacity; color: oklch(0.255 0.065 254); }
+:root[data-theme="dark"] .head { color: oklch(0.975 0.01 245); }
+.head h1 { max-width: 13.5ch; }
+.head p { margin-top: 20px; max-width: 40ch; font-size: clamp(1.08rem, 1.5vw, 1.32rem); line-height: 1.42; font-weight: 500; animation: soft 0.9s 0.25s both; }
+@keyframes soft { from { opacity: 0; transform: translateY(12px); } }
+
+.dock { position: absolute; left: 0; right: 0; bottom: max(26px, 4vh); will-change: transform, opacity; }
+
+/* Circle reveal: the film opens from the middle of the sun */
+.film { position: absolute; inset: 0; background: linear-gradient(in oklch 180deg, oklch(0.255 0.066 254), oklch(0.36 0.09 252)); clip-path: circle(var(--reveal, 0px) at 71% 38%); color: white; }
+.film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.caps { position: absolute; inset: 0; pointer-events: none; }
+.cap { position: absolute; left: var(--gutter); bottom: clamp(84px, 13vh, 130px); max-width: min(440px, calc(100vw - 2 * var(--gutter))); opacity: 0; }
+.cap .title { color: white; white-space: nowrap; }
+/* GSAP moves these lines, so the CSS entrance must not also run */
+.cap :global(.rise) > span { animation: none; }
+.cap h2, .cap p { text-shadow: 0 0 18px oklch(0.29 0.07 254), 0 0 6px oklch(0.29 0.07 254); }
+.cap p { margin-top: 12px; color: oklch(0.88 0.035 250); font-size: 1.1rem; }
+.cap a { pointer-events: auto; color: var(--accent); }
+.city { position: absolute; left: 0; top: 0; display: grid; justify-items: center; line-height: 1.12; font-weight: 570; font-size: 0.95rem; white-space: nowrap; opacity: 0; visibility: hidden; text-shadow: 0 0 8px oklch(0.27 0.066 254), 0 0 3px oklch(0.27 0.066 254); }
+.city small { color: var(--accent); font-weight: 560; font-size: 0.92rem; }
+a.city:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.skip { position: absolute; right: var(--gutter); bottom: max(26px, 4vh); opacity: 0; visibility: hidden; background: oklch(1 0 0 / 0.14); color: white; }
+.skip:hover { background: oklch(1 0 0 / 0.24); }
+
+@media (max-width: 760px) {
+  .stage { height: 400vh; }
+  .head { top: 92px; }
+  .head h1 { font-size: clamp(2.35rem, 11.4vw, 3.4rem); }
+  .head p { margin-top: 12px; max-width: 23ch; }
+  .sun { top: 45%; left: 81%; }
+  .film { clip-path: circle(var(--reveal, 0px) at 81% 45%); }
+  .layer { transform-origin: 81% 46%; }
+  .cap { bottom: 104px; }
+  .cap p { font-size: 1rem; margin-top: 8px; }
+  .city { font-size: 0.82rem; }
+}
+
+/* Calm version: one still scene, then the three facts as plain text */
+@media (prefers-reduced-motion: reduce) {
+  .stage { height: auto; }
+  .view { position: relative; height: auto; overflow: visible; }
+  .scene { position: relative; height: 100dvh; }
+  .film { position: relative; clip-path: none; padding: 72px 0; }
+  .film canvas, .city, .skip { display: none; }
+  .caps { position: static; display: grid; gap: 40px; padding-inline: var(--gutter); }
+  .cap { position: static; opacity: 1; }
+}
+
+/* Hero search */
+.find { display: flex; align-items: center; gap: 6px; max-width: 760px; padding: 7px; border-radius: 34px; background: var(--raised); color: var(--ink); box-shadow: 0 24px 60px -18px oklch(0.2 0.06 254 / 0.6); }
+.find label { flex: 1; display: flex; align-items: center; gap: 12px; padding-left: 18px; min-width: 0; }
+.find input { width: 100%; min-width: 0; height: 54px; background: none; outline: none; font-size: 1.1rem; }
+.find input::placeholder { color: var(--muted); opacity: 1; }
+.find:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.find :global(.btn) { --h: 54px; }
+.quick { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; margin-top: 14px; padding-left: 20px; color: white; font-weight: 540; }
+.quick a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline; text-decoration-color: oklch(1 0 0 / 0.4); text-underline-offset: 0.25em; }
+.quick a:hover { text-decoration-color: white; }
+@media (max-width: 620px) {
+  .find label { padding-left: 14px; }
+  .find .city0 { display: none; }
+  .quick { gap: 0 16px; padding-left: 8px; font-size: 0.98rem; }
+}

@@ -1,89 +1,59 @@
-import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
-import FirebaseAnalytics from "@/components/FirebaseAnalytics";
-import { UserExperienceProvider } from "@/components/UserExperienceProvider";
-import ProfileModal from "@/components/ProfileModal";
-import Script from "next/script";
+import Nav from "@/components/Nav";
+import Overlays from "@/components/Overlays";
+import Pages from "@/components/Pages";
+import { HUBS, hubCount } from "@/lib/hubs";
+import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+const anek = localFont({
+  src: "../fonts/anek-latin.woff2",
+  variable: "--font-anek",
+  weight: "400 700",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
+  adjustFontFallback: "Arial",
 });
 
+// No canonical here. A canonical in the root layout is inherited by every page that forgets its own,
+// and tells Google those pages are copies of the homepage.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://summerinternship2026.in"),
-  title: "Winter Internships 2026 | Verified IIT, NIT & Corporate Opportunities",
-  description:
-    "The premier discovery engine for IIT, NIT, IIIT, PSU, and elite corporate internships for the 2026 cycle — curated, verified, and updated daily.",
-  alternates: {
-    canonical: "https://summerinternship2026.in",
-  },
-  openGraph: {
-    title: "Winter Internships 2026 | Verified IIT, NIT & Corporate Opportunities",
-    description:
-      "Discover verified IIT, NIT, PSU, and corporate internships for the 2026 cycle.",
-    url: "https://summerinternship2026.in",
-    siteName: "Winter Internships 2026",
-    type: "website",
-    images: [{ url: "/images/winter-aurora.jpg", width: 1200, height: 675, alt: "Winter Internships 2026" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Winter Internships 2026 | Verified IIT, NIT & Corporate Opportunities",
-    description: "Discover verified IIT, NIT, PSU, and corporate internships for the 2026 cycle.",
-  },
-  icons: {
-    icon: "/logo.svg",
-  },
-  other: {
-    "google-adsense-account": "ca-pub-4399385504426408",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  applicationName: SITE_NAME,
+  other: { "google-adsense-account": "ca-pub-4399385504426408" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Winter Internships 2026",
-    url: "https://summerinternship2026.in",
-    logo: "https://summerinternship2026.in/logo.svg",
-    description:
-      "Premier verified discovery engine for IIT, NIT, IIIT, PSU, government, and corporate internships in India.",
-    sameAs: ["https://internshipshub.in"],
-  };
+export const viewport: Viewport = {
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#a3c3e8" }, { media: "(prefers-color-scheme: dark)", color: "#0b1a2b" }],
+};
 
+// Runs before first paint so night mode never flashes white
+const theme = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const hubs = HUBS.filter((h) => h.group !== "city").map((h) => ({
+    slug: h.slug, group: h.group, count: hubCount(h),
+    name: h.h1.replace(/ internships$/i, "").replace("AI and machine learning", "AI and ML").replace("Data science and analytics", "Data science").replace("Finance, product and operations", "Business").replace("Design, marketing and media", "Design and media").replace("Government and PSU", "Government"),
+  }));
   return (
-    <html lang="en" className="scroll-smooth">
-      <Script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4399385504426408"
-        crossOrigin="anonymous"
-        strategy="afterInteractive"
-      />
-      <body
-        className={`${inter.variable} ${playfair.variable} font-sans selection:bg-[#102D55] selection:text-[#F8FBFF] antialiased`}
-      >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-        />
-        <UserExperienceProvider>
-          <FirebaseAnalytics />
-          <Navbar />
-          <ProfileModal />
-          {children}
-          <Footer />
-        </UserExperienceProvider>
+    <html lang="en-IN" className={anek.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+      <body>
+        <a href="#main" className="sr">Skip to content</a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`,
+          name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/apple-icon.png`, sameAs: ["https://internshipshub.in"],
+        })} />
+        <Nav hubs={hubs} />
+        {children}
+        <Footer />
+        <Overlays />
+        <Pages />
+        <Script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4399385504426408" crossOrigin="anonymous" strategy="lazyOnload" />
       </body>
     </html>
   );

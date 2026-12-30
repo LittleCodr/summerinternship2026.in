@@ -1,0 +1,3 @@
+/* Keeps the page's own sticky bar, with its countdown, clear of the site header. */
+.box { padding-top: 84px; }
+.box > div > :global(.sticky) { top: 84px; }

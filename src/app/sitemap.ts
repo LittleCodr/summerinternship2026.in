@@ -1,66 +1,25 @@
-import { MetadataRoute } from "next";
-import { ALL_INTERNSHIPS, getInstitutes, getCompanies } from "@/lib/internships";
+import type { MetadataRoute } from "next";
+import { DATA_UPDATED } from "@/lib/catalog";
+import { HUBS, hubListings } from "@/lib/hubs";
+import { ALL_INTERNSHIPS, DUPLICATE_OF, type EnrichedInternship } from "@/lib/internships";
+import { ORGS } from "@/lib/orgs";
+import { SITE_URL } from "@/lib/site";
+
+// Dates come from the listings, so lastmod only moves when a page really changed.
+// Search leads, the saved page and safelink are noindex and stay out.
+const changed = (items: Pick<EnrichedInternship, "updatedAt" | "datePosted">[]) =>
+  items.map((i) => i.updatedAt || i.datePosted || "").filter((d) => !Number.isNaN(Date.parse(d))).sort().at(-1)?.slice(0, 10) || DATA_UPDATED.slice(0, 10);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://summerinternship2026.in";
-
-  // Static & hub routes
-  const staticRoutes = [
-    "",
-    "/institutes",
-    "/companies",
-    "/resources",
-    "/saved",
-    "/about",
-    "/privacy",
-    "/terms",
-    "/disclaimer",
-    "/contact",
-    "/accenture-winter-internships",
-    "/zerodha-winter-internships",
-    "/ather-energy-winter-internships",
-    "/zoho-winter-internships",
-    "/postman-winter-internships",
-    "/skyroot-winter-internships",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === "" ? ("daily" as const) : ("weekly" as const),
-    priority: route === "" ? 1.0 : 0.8,
-  }));
-
-  // Institute & Company directory profiles
-  const instituteRoutes = getInstitutes().map((inst) => ({
-    url: `${baseUrl}/institutes/${inst.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.75,
-  }));
-
-  const companyRoutes = getCompanies().map((comp) => ({
-    url: `${baseUrl}/companies/${comp.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.75,
-  }));
-
-  // Dynamic internship routes (deduplicated by ID)
-  const uniqueInternships = Array.from(
-    new Map(ALL_INTERNSHIPS.map((item) => [item.id, item])).values()
-  );
-
-  const internshipRoutes = uniqueInternships.map((internship) => {
-    const hasValidUpdatedAt =
-      internship.updatedAt && !isNaN(Date.parse(internship.updatedAt));
-    return {
-      url: `${baseUrl}/internships/${internship.id}`,
-      lastModified: hasValidUpdatedAt
-        ? new Date(internship.updatedAt!)
-        : new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    };
-  });
-
-  return [...staticRoutes, ...instituteRoutes, ...companyRoutes, ...internshipRoutes];
+  const byId = new Map(ALL_INTERNSHIPS.map((i) => [i.id, i]));
+  const url = (path: string, lastModified?: string) => ({ url: `${SITE_URL}${path}`, ...(lastModified ? { lastModified } : {}) });
+  const data = DATA_UPDATED.slice(0, 10);
+  return [
+    ...["", "/institutes", "/companies"].map((p) => url(p, data)),
+    ...["/resources", "/about", "/contact", "/privacy", "/terms", "/disclaimer"].map((p) => url(p)),
+    ...["accenture", "zerodha", "ather-energy", "zoho", "postman", "skyroot"].map((k) => url(`/${k}-winter-internships`, data)),
+    ...HUBS.map((h) => url(`/${h.slug}`, changed(hubListings(h).map((x) => byId.get(x.id)!)))),
+    ...ORGS.map((o) => url(`/${o.kind === "institute" ? "institutes" : "companies"}/${o.slug}`, changed(o.internships))),
+    ...[...byId.values()].filter((i) => !i.isSearchLead && !DUPLICATE_OF.has(i.id)).map((i) => url(`/internships/${i.id}`, changed([i]))),
+  ];
 }

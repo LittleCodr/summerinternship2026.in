@@ -1,0 +1,13 @@
+.foot { position: relative; margin-top: clamp(120px, 18vw, 240px); background: var(--dark); color: oklch(0.96 0.012 250); }
+:root[data-theme="dark"] .foot { background: var(--sunk); }
+.trees { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); width: 100%; height: clamp(90px, 13vw, 190px); fill: var(--dark); pointer-events: none; }
+:root[data-theme="dark"] .trees { fill: var(--sunk); }
+.in { padding-block: 40px 48px; }
+.say { font-stretch: 116%; font-weight: 600; font-size: clamp(1.5rem, 3vw, 2.4rem); line-height: 1.12; letter-spacing: -0.025em; max-width: 24ch; }
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 28px; margin: 52px 0; }
+.cols h2 { font-weight: 560; color: var(--light); margin-bottom: 8px; }
+.cols a { display: inline-flex; align-items: center; min-height: 34px; font-weight: 500; text-underline-offset: 0.25em; }
+.cols a:hover, .base a:hover { text-decoration: underline; }
+.base { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; padding-top: 22px; border-top: 1px solid oklch(1 0 0 / 0.16); color: var(--light); font-size: 0.95rem; }
+.base div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }

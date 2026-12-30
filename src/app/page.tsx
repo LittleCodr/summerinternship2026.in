@@ -1,284 +1,97 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import Explorer from "@/components/Explorer";
+import Directory, { type Group } from "@/components/home/Directory";
+import Fields, { type Field } from "@/components/home/Fields";
+import Stage from "@/components/home/Stage";
+import { ALL_LITE, byDeadline, LISTINGS, monthlyRupees } from "@/lib/catalog";
+import { cityName } from "@/lib/cities";
+import { HUBS, hubCount, median, rupees, tally } from "@/lib/hubs";
+import { DOMAINS, domainHue } from "@/lib/listing";
+import { ORGS, toOrg } from "@/lib/orgs";
+import { RESOURCE_ARTICLES } from "@/lib/resources";
+import { jsonLd, pageMeta, SITE_NAME, SITE_URL } from "@/lib/site";
+import s from "./home.module.css";
 
-import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import Hero from "@/components/Hero";
-import StatsStrip from "@/components/StatsStrip";
-import CategoryExplorer, { type CategoryFilterKey } from "@/components/CategoryExplorer";
-import FilterBar from "@/components/FilterBar";
-import FilterSidebar, { INITIAL_SIDEBAR_FILTERS } from "@/components/FilterSidebar";
-import InternshipCard from "@/components/InternshipCard";
-import { useSearchAndFilter } from "@/hooks/useSearchAndFilter";
-import { ALL_INTERNSHIPS } from "@/lib/internships";
-import { trackFilterChange } from "@/lib/firebase";
-import { Snowflake, ChevronLeft, ChevronRight } from "lucide-react";
+export const metadata: Metadata = pageMeta({
+  title: "Winter Internships 2026–27 in India: IIT, Govt & Company Roles",
+  description: `Browse ${LISTINGS.length} internships in India for 2026–27 at IITs, NITs, ministries, PSUs and companies. Filter by city, field and stipend, sorted by deadline.`,
+  path: "/",
+});
 
-const PAGE_SIZE = 12;
-
-function HomeContent() {
-  const searchParams = useSearchParams();
-  const {
-    searchQuery,
-    setSearchQuery,
-    activeFilter,
-    setActiveFilter,
-    sortBy,
-    setSortBy,
-    sidebarFilters,
-    setSidebarFilters,
-    activeSidebarCount,
-    filteredData,
-    resetAll,
-  } = useSearchAndFilter(ALL_INTERNSHIPS);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-
-  // Sync URL ?filter= or ?q= on initial navigation
-  const urlFilter = searchParams.get("filter");
-  const urlQuery = searchParams.get("q");
-  useEffect(() => {
-    if (urlFilter) {
-      setActiveFilter(urlFilter);
-    }
-    if (urlQuery) {
-      setSearchQuery(urlQuery);
-    }
-  }, [urlFilter, urlQuery, setActiveFilter, setSearchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-  const paginatedItems = filteredData.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const scrollToExplorer = () => {
-    const el = document.getElementById("explorer");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleCategorySelect = (category: CategoryFilterKey) => {
-    setActiveFilter(category);
-    setCurrentPage(1);
-    trackFilterChange(category);
-    scrollToExplorer();
-  };
-
-  const handleExploreSearch = (query: string, location: string) => {
-    setSearchQuery(query);
-    setCurrentPage(1);
-    if (location && location !== "India (All)") {
-      setSidebarFilters((prev) => ({ ...prev, location }));
-    } else {
-      setSidebarFilters((prev) => ({ ...prev, location: "All" }));
-    }
-  };
-
-  const handleChipSelect = (chip: string) => {
-    setCurrentPage(1);
-    if (chip === "On-site") {
-      setSidebarFilters((prev) => ({ ...prev, workMode: "On-site" }));
-    } else if (chip === "Research") {
-      setActiveFilter("Research");
-    }
-  };
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    scrollToExplorer();
-  };
-
-  return (
-    <main className="min-h-screen overflow-x-clip">
-      {/* 1. Aurora Winter Hero */}
-      <Hero
-        onExploreSearch={handleExploreSearch}
-        onChipSelect={handleChipSelect}
-      />
-
-      {/* 2. Real-Time Database Stats Strip */}
-      <StatsStrip />
-
-      {/* 3. Explore by Category (8 Cards) */}
-      <CategoryExplorer
-        activeCategory={activeFilter}
-        onCategorySelect={handleCategorySelect}
-      />
-
-      {/* 4. Live Opportunities Marketplace */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20" id="explorer">
-        <div className="bg-white/60 backdrop-blur-md border border-[#DCEBFA] rounded-3xl sm:rounded-[32px] p-4 sm:p-8 shadow-[0_18px_50px_-16px_rgba(9,38,75,0.1)]">
-          {/* Header & Controls */}
-          <div className="space-y-5 pb-6 mb-7 border-b border-[#DCEBFA]">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#102D55] tracking-tight">
-                  Live Opportunities
-                </h2>
-                <div className="flex flex-wrap items-center gap-2.5 mt-1.5 text-sm text-[#7188A5] font-medium">
-                  <span className="inline-flex items-center gap-1.5 text-[#19B889] font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#19B889]" />
-                    Updated in real-time
-                  </span>
-                  <span>•</span>
-                  <span>
-                    Showing <strong className="text-[#102D55]">{filteredData.length}</strong> verified opportunities
-                    {searchQuery ? ` for "${searchQuery}"` : ""}
-                  </span>
-                </div>
-              </div>
-
-              {(searchQuery || activeFilter !== "All" || activeSidebarCount > 0) && (
-                <button
-                  type="button"
-                  onClick={resetAll}
-                  className="self-start sm:self-auto text-xs font-semibold text-[#3986D8] hover:text-[#102D55] underline underline-offset-4"
-                >
-                  Clear active filters
-                </button>
-              )}
-            </div>
-
-            <FilterBar
-              activeFilter={activeFilter}
-              onFilterChange={(filter) => {
-                setActiveFilter(filter);
-                setCurrentPage(1);
-                trackFilterChange(filter);
-              }}
-              sortBy={sortBy}
-              onSortChange={(nextSort) => {
-                setSortBy(nextSort);
-                setCurrentPage(1);
-              }}
-              activeSidebarCount={activeSidebarCount}
-              onOpenMobileFilters={() => setMobileFiltersOpen(true)}
-            />
-          </div>
-
-          {/* Marketplace Body: Sidebar + Listings Grid */}
-          <div className="flex flex-col lg:flex-row gap-7 items-start">
-            <FilterSidebar
-              appliedFilters={sidebarFilters}
-              onApply={(next) => {
-                setSidebarFilters(next);
-                setCurrentPage(1);
-                trackFilterChange(`sidebar_${next.domain}_${next.workMode}`);
-              }}
-              onClearAll={() => {
-                setSidebarFilters(INITIAL_SIDEBAR_FILTERS);
-                setActiveFilter("All");
-                setSearchQuery("");
-                setCurrentPage(1);
-              }}
-              mobileOpen={mobileFiltersOpen}
-              onCloseMobile={() => setMobileFiltersOpen(false)}
-            />
-
-            <div className="flex-1 w-full">
-              {paginatedItems.length > 0 ? (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                    {paginatedItems.map((internship) => (
-                      <InternshipCard key={internship.id} internship={internship} />
-                    ))}
-                  </div>
-
-                  {/* Pagination Controls */}
-                  {totalPages > 1 && (
-                    <nav
-                      aria-label="Opportunity pagination"
-                      className="mt-10 pt-6 border-t border-[#DCEBFA] flex flex-wrap items-center justify-between gap-4"
-                    >
-                      <span className="text-xs font-semibold text-[#7188A5]">
-                        Page {safePage} of {totalPages} ({filteredData.length} total)
-                      </span>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={safePage === 1}
-                          onClick={() => handlePageChange(safePage - 1)}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCEBFA] text-xs font-semibold text-[#102D55] disabled:opacity-40 hover:border-[#3986D8] inline-flex items-center gap-1"
-                        >
-                          <ChevronLeft className="w-4 h-4" /> Prev
-                        </button>
-
-                        {Array.from({ length: totalPages }, (_, i) => i + 1)
-                          .filter(
-                            (p) =>
-                              p === 1 ||
-                              p === totalPages ||
-                              Math.abs(p - safePage) <= 1
-                          )
-                          .map((p, idx, arr) => {
-                            const prev = arr[idx - 1];
-                            return (
-                              <span key={p} className="inline-flex items-center gap-1.5">
-                                {prev && p - prev > 1 && (
-                                  <span className="px-1 text-xs text-[#7188A5]">...</span>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => handlePageChange(p)}
-                                  aria-current={safePage === p ? "page" : undefined}
-                                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
-                                    safePage === p
-                                      ? "frost-pill-btn text-white"
-                                      : "bg-white border border-[#DCEBFA] text-[#102D55] hover:border-[#3986D8]"
-                                  }`}
-                                >
-                                  {p}
-                                </button>
-                              </span>
-                            );
-                          })}
-
-                        <button
-                          type="button"
-                          disabled={safePage === totalPages}
-                          onClick={() => handlePageChange(safePage + 1)}
-                          className="px-3 py-2 rounded-xl bg-white border border-[#DCEBFA] text-xs font-semibold text-[#102D55] disabled:opacity-40 hover:border-[#3986D8] inline-flex items-center gap-1"
-                        >
-                          Next <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </nav>
-                  )}
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-center bg-white/80 border border-[#DCEBFA] rounded-3xl p-8">
-                  <div className="w-14 h-14 bg-[#EDF5FF] rounded-2xl flex items-center justify-center mb-4">
-                    <Snowflake className="w-7 h-7 text-[#3986D8]" />
-                  </div>
-                  <h3 className="font-serif text-2xl font-bold text-[#102D55] mb-2">
-                    No matching internships found
-                  </h3>
-                  <p className="text-sm text-[#7188A5] max-w-md mb-6">
-                    No opportunities matched your current combination of search terms and filters. Try broadening your location, domain, or stipend filters.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={resetAll}
-                    className="frost-pill-btn px-6 py-2.5 rounded-full text-sm font-semibold"
-                  >
-                    Reset All Filters
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+function fieldData(): Field[] {
+  return DOMAINS.map((d) => {
+    const items = LISTINGS.filter((x) => x.domain === d.key);
+    const pays = items.filter((x) => x.pay).map((x) => x.pay);
+    const best = items.filter((x) => x.pay).sort((a, b) => b.pay - a.pay)[0];
+    const seen = new Set<string>();
+    const orgs = [...items].sort((a, b) => b.pay - a.pay).filter((x) => !seen.has(x.org) && seen.add(x.org)).slice(0, 4);
+    return {
+      key: d.key, name: d.short, hue: domainHue(d.key), slug: d.slug, n: items.length,
+      typical: pays.length > 3 ? rupees(median(pays)) : "Rarely stated",
+      top: best ? `${rupees(best.pay)} at ${best.org}` : "Not stated",
+      orgs: orgs.map((x) => ({ name: x.org, href: x.orgHref })),
+    };
+  });
 }
 
+function groups(): Group[] {
+  // Best-paying first within each group, IITs ahead of other institutes
+  const top = (o: (typeof ORGS)[number]) => Math.max(...o.internships.map(monthlyRupees)) + (/^IIT /.test(o.name) ? 1e7 : 0);
+  const pick = (test: (o: (typeof ORGS)[number]) => boolean, n = 9) => ORGS.filter(test).sort((a, b) => top(b) - top(a) || b.count - a.count).slice(0, n).map(toOrg);
+  const inst = ORGS.filter((o) => o.kind === "institute").length;
+  return [
+    { title: "Institutes", text: "IITs, NITs, IIITs and national labs. Good for research, references and a taste of postgraduate life.", href: "/institutes", cta: `All ${inst} institutes`, orgs: pick((o) => o.kind === "institute") },
+    { title: "Government", text: "Ministries, regulators and public sector companies. Start the paperwork early.", href: "/government-internships", cta: "All government roles", orgs: pick((o) => o.kind === "company" && o.internships.some((i) => i.isGovt)) },
+    { title: "Companies", text: "From two-person startups to the names your relatives have heard of.", href: "/companies", cta: `All ${ORGS.length - inst} companies`, orgs: pick((o) => o.kind === "company" && !o.internships.some((i) => i.isGovt) && !/agency|IT services/i.test(o.name)) },
+  ];
+}
+
+const FAQ: [string, string][] = [
+  ["When do winter internships in India run?", "Most winter projects run between December and February and last four to eight weeks. Company roles are looser: many start whenever the offer is accepted and run for two to six months."],
+  ["Where do I actually apply?", "Each listing has an Apply button that opens its page on InternshipsHub in a new tab. Read the requirements there and follow the steps to the employer or institute. This site never asks you for money."],
+  ["Which internships are paid?", `${LISTINGS.filter((x) => x.pay).length} of the ${LISTINGS.length} listings state a monthly figure in rupees. Use the stipend filter to see only those. Where a listing says the amount isn't stated, ask before you accept.`],
+  ["Why are some listings hidden at first?", "They describe a kind of role in a city, such as SEO interns in Delhi, but don't name an employer. Switch them on above the list if you want to look through them."],
+  ["Are my saved internships private?", "Yes. Saved listings and statuses stay in this browser. There's no account, so clearing your browser data clears them too."],
+];
+
 export default function Home() {
+  const first = [...LISTINGS].sort(byDeadline).slice(0, 12);
+  const cities = [{ value: "", label: "Any city" }, ...tally(LISTINGS.filter((x) => x.city), (x) => x.city).filter(([, n]) => n >= 4).map(([value, n]) => ({ value, label: cityName(value), hint: String(n) }))];
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#EDF5FF]" />}>
-      <HomeContent />
-    </Suspense>
+    <main id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: SITE_NAME, inLanguage: "en-IN", publisher: { "@id": `${SITE_URL}/#org` } },
+          { "@type": "ItemList", name: "Internships closing soon", itemListElement: first.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/internships/${x.id}` })) },
+        ],
+      })} />
+      <Stage />
+      <Explorer first={first} total={LISTINGS.length} leads={ALL_LITE.length - LISTINGS.length} size={Buffer.byteLength(JSON.stringify(ALL_LITE))} cities={cities} />
+      <Fields fields={fieldData()} />
+      <Directory groups={groups()} />
+
+      <section className={`wrap ${s.guides}`} aria-labelledby="guides-title">
+        <h2 id="guides-title" className="title">Before you hit apply</h2>
+        <ul className={s.guideList}>
+          {RESOURCE_ARTICLES.map((a) => (
+            <li key={a.slug}><Link href={`/resources#${a.slug}`} prefetch={false}><span className="sub">{a.title}</span><span className="muted">{a.summary}</span></Link></li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`wrap ${s.faq}`} aria-labelledby="faq-title">
+        <h2 id="faq-title" className="title">Good questions</h2>
+        <div>
+          {FAQ.map(([q, a]) => <details key={q} name="faq"><summary>{q}<i aria-hidden="true" /></summary><p>{a}</p></details>)}
+        </div>
+      </section>
+
+      <nav className={`wrap ${s.cities}`} aria-labelledby="cities-title">
+        <h2 id="cities-title" className="sub">Internships by city</h2>
+        <div>{HUBS.filter((h) => h.group === "city").map((h) => <Link key={h.slug} href={`/${h.slug}`} prefetch={false} className="btn btn-line btn-sm">{h.h1.replace("Internships in ", "")} <span className="muted nums">{hubCount(h)}</span></Link>)}</div>
+      </nav>
+    </main>
   );
 }
