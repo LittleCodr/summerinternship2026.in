@@ -13,7 +13,7 @@ import SaveButton from "@/components/ui/SaveButton";
 import { byDeadline, LISTINGS, monthlyRupees, toLite } from "@/lib/catalog";
 import { cityName } from "@/lib/cities";
 import { HUBS, median, rupees } from "@/lib/hubs";
-import { ALL_INTERNSHIPS, DUPLICATE_OF, getRelatedInternships, type EnrichedInternship } from "@/lib/internships";
+import { ALL_INTERNSHIPS, getRelatedInternships, type EnrichedInternship } from "@/lib/internships";
 import { applyUrl, closesLabel, DOMAINS, domainHue, formatDate, isDated, type Lite } from "@/lib/listing";
 import { photo } from "@/lib/photos";
 import { jsonLd, pageMeta, SITE_URL } from "@/lib/site";
@@ -25,7 +25,7 @@ type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => ALL_INTERNSHIPS.map((i) => ({ id: i.id }));
 
-const find = (id: string) => ALL_INTERNSHIPS.find((i) => i.id === (DUPLICATE_OF.get(id) ?? id));
+const find = (id: string) => ALL_INTERNSHIPS.find((i) => i.id === id);
 const named = (x: Lite) => (x.title.toLowerCase().includes(x.org.toLowerCase()) || !x.orgHref ? x.title : `${x.title} at ${x.org}`);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -36,9 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = item.isSearchLead ? `${x.title}, ${x.loc}` : named(x);
   // Same role in two cities: the city is what tells the pages apart.
   const twin = !item.isSearchLead && LISTINGS.some((y) => y.id !== id && y.orgHref === x.orgHref && y.title === x.title);
-  const tail = twin ? `, ${x.city && x.loc.includes(",") ? cityName(x.city) : x.loc}` : [": Stipend, Eligibility, Deadline", ": Stipend & Deadline", " 2026–27"].find((t) => (base + t).length <= 62) || "";
+  const tail = twin ? `, ${x.city && x.loc.includes(",") ? cityName(x.city) : x.loc}` : "";
+  // People search with the year, so every title keeps it, even a long one.
+  const year = /20\d\d/.test(base) ? "" : " 2026–27";
+  const more = !twin && (base + year + ": Stipend & Deadline").length <= 62 ? ": Stipend & Deadline" : "";
   const description = `${named(x)}, ${x.loc}. ${x.stipend}, ${x.dur.toLowerCase()}, ${isDated(x.deadline) ? `apply by ${formatDate(x.deadline, true)}` : closesLabel(x.deadline, null).replace(/^./, (c) => c.toLowerCase())}. See who can apply, what you'll do and how to apply.`;
-  return pageMeta({ title: base + tail, description, path: `/internships/${id}`, type: "article", noindex: item.isSearchLead });
+  return pageMeta({ title: base + tail + year + more, description, path: `/internships/${id}`, type: "article" });
 }
 
 /** JobPosting for Google Jobs. Only facts that are in the data: no invented logo, and no directApply, since applying happens elsewhere. */

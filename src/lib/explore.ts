@@ -17,7 +17,7 @@ export function setFilters(next: Partial<Filters>, opts: { scroll?: boolean; url
   if (opts.url !== false && location.pathname === "/") {
     const p = new URLSearchParams();
     for (const k of KEYS) if (filters[k] && filters[k] !== NO_FILTERS[k]) p.set(k, filters[k]);
-    if (filters.leads) p.set("leads", "1");
+    if (!filters.leads) p.set("leads", "0");
     const qs = p.toString();
     history.replaceState(history.state, "", qs ? `/?${qs}` : "/");
   }
@@ -32,7 +32,7 @@ export function readUrl(params: URLSearchParams): boolean {
     const v = params.get(k);
     if (v) { next[k] = v; any = true; }
   }
-  if (params.get("leads")) { next.leads = true; any = true; }
+  if (params.get("leads") === "0") { next.leads = false; any = true; }
   const old = params.get("filter");
   if (old) {
     any = true;

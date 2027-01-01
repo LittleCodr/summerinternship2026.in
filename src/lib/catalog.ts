@@ -1,5 +1,5 @@
 /** Server-side view of the listings. Import this from server components and route handlers only. */
-import { ALL_INTERNSHIPS, DUPLICATE_OF, orgHref, type EnrichedInternship } from "./internships";
+import { ALL_INTERNSHIPS, SUMMER_COPIES, orgHref, type EnrichedInternship } from "./internships";
 import { cityOf } from "./cities";
 import type { Lite } from "./listing";
 import { photoFor } from "./photos";
@@ -55,7 +55,7 @@ export function toLite(i: EnrichedInternship): Lite {
   const city = i.normalizedWorkMode === "Remote" ? "" : cityOf(i.location);
   return {
     id: i.id,
-    title: roleTitle(i.title, i.organization),
+    title: roleTitle(i.title, i.organization) + (SUMMER_COPIES.has(i.id) ? " (Summer)" : ""),
     org: i.isSearchLead ? "Several local employers" : i.organization.trim(),
     orgHref: i.isSearchLead ? "" : orgHref(i),
     img: photoFor(i.isSearchLead ? "" : i.organization.trim(), city, i.id),
@@ -78,7 +78,7 @@ export function toLite(i: EnrichedInternship): Lite {
   };
 }
 
-export const ALL_LITE: Lite[] = ALL_INTERNSHIPS.filter((i) => !DUPLICATE_OF.has(i.id)).map(toLite);
+export const ALL_LITE: Lite[] = ALL_INTERNSHIPS.map(toLite);
 /** Named employers only. Search leads point at a search, not at a job. */
 export const LISTINGS: Lite[] = ALL_LITE.filter((x) => !x.flags.includes("l"));
 

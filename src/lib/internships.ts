@@ -258,17 +258,16 @@ export const ALL_INTERNSHIPS: EnrichedInternship[] = rawList.map((item) => {
 
 /**
  * Some internships are in the data twice, once as "winter" and once as "summer", with the same role, dates and apply link.
- * Lists show the first. The second page stays up, shows the first, and tells search engines so.
+ * Both stay listed, each with its own page. The second is marked "(Summer)" so the two can be told apart.
  */
-export const DUPLICATE_OF = new Map<string, string>();
+export const SUMMER_COPIES = new Set<string>();
 {
-  const seen = new Map<string, string>();
+  const seen = new Set<string>();
   for (const i of ALL_INTERNSHIPS) {
     if (i.isSearchLead) continue;
     const key = [i.organization, i.title, i.location, i.duration, i.stipend, i.deadline].join("|").toLowerCase();
-    const first = seen.get(key);
-    if (first) DUPLICATE_OF.set(i.id, first);
-    else seen.set(key, i.id);
+    if (seen.has(key)) SUMMER_COPIES.add(i.id);
+    else seen.add(key);
   }
 }
 
@@ -360,7 +359,6 @@ export function getAllOrganizations(): OrganizationSummary[] {
   if (orgCache) return orgCache;
   const map = new Map<string, EnrichedInternship[]>();
   for (const item of ALL_INTERNSHIPS) {
-    if (DUPLICATE_OF.has(item.id)) continue;
     // by slug, so "X (Y)" and "X, Y" share one page
     const key = item.orgSlug;
     const list = map.get(key) || [];

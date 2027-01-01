@@ -61,7 +61,7 @@ export default function ListPage({ path, h1, lead, items, hue, img, crumbs, note
           {rest.length > 0 && (
             <section className={s.rest}>
               <h2 className="sub">{rest.length} more</h2>
-              <ul>{rest.map((x) => <li key={x.id}><Link href={`/internships/${x.id}`} prefetch={false}>{x.title}</Link><span className="nums">{x.org}, {closesInline(x.deadline)}</span></li>)}</ul>
+              <ul>{rest.map((x) => <li key={x.id}><Link href={`/internships/${x.id}`} prefetch={false}>{x.title}</Link><span className="nums">{x.flags.includes("l") ? x.loc : x.org}, {closesInline(x.deadline)}</span></li>)}</ul>
             </section>
           )}
           {faq.length > 0 && (

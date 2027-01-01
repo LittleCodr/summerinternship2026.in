@@ -15,7 +15,7 @@ import s from "./home.module.css";
 
 export const metadata: Metadata = pageMeta({
   title: "Winter Internships 2026–27 in India: IIT, Govt & Company Roles",
-  description: `Browse ${LISTINGS.length} internships in India for 2026–27 at IITs, NITs, ministries, PSUs and companies. Filter by city, field and stipend, sorted by deadline.`,
+  description: `Browse ${ALL_LITE.length} internships in India for 2026–27 at IITs, NITs, ministries, PSUs and companies. Filter by city, field and stipend, sorted by deadline.`,
   path: "/",
 });
 
@@ -50,14 +50,14 @@ function groups(): Group[] {
 const FAQ: [string, string][] = [
   ["When do winter internships in India run?", "Most winter projects run between December and February and last four to eight weeks. Company roles are looser: many start whenever the offer is accepted and run for two to six months."],
   ["Where do I actually apply?", "Each listing has an Apply button that opens its page on InternshipsHub in a new tab. Read the requirements there and follow the steps to the employer or institute. This site never asks you for money."],
-  ["Which internships are paid?", `${LISTINGS.filter((x) => x.pay).length} of the ${LISTINGS.length} listings state a monthly figure in rupees. Use the stipend filter to see only those. Where a listing says the amount isn't stated, ask before you accept.`],
-  ["Why are some listings hidden at first?", "They describe a kind of role in a city, such as SEO interns in Delhi, but don't name an employer. Switch them on above the list if you want to look through them."],
+  ["Which internships are paid?", `${ALL_LITE.filter((x) => x.pay).length} of the ${ALL_LITE.length} listings state a monthly figure in rupees. Use the stipend filter to see only those. Where a listing says the amount isn't stated, ask before you accept.`],
+  ["Why do some listings say \"Several local employers\"?", "They describe a kind of role in a city, such as SEO interns in Delhi, but don't name an employer. Switch them off above the list if you only want named ones."],
   ["Are my saved internships private?", "Yes. Without an account, saved listings and statuses stay in your browser. If you sign in, they are also kept in your account so you see them on every device, and nobody else can see them."],
 ];
 
 export default function Home() {
-  const first = [...LISTINGS].sort(byDeadline).slice(0, 12);
-  const cities = [{ value: "", label: "Any city" }, ...tally(LISTINGS.filter((x) => x.city), (x) => x.city).filter(([, n]) => n >= 4).map(([value, n]) => ({ value, label: cityName(value), hint: String(n) }))];
+  const first = [...ALL_LITE].sort(byDeadline).slice(0, 12);
+  const cities = [{ value: "", label: "Any city" }, ...tally(ALL_LITE.filter((x) => x.city), (x) => x.city).filter(([, n]) => n >= 4).map(([value, n]) => ({ value, label: cityName(value), hint: String(n) }))];
   return (
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
@@ -68,7 +68,7 @@ export default function Home() {
         ],
       })} />
       <Stage />
-      <Explorer first={first} total={LISTINGS.length} leads={ALL_LITE.length - LISTINGS.length} size={Buffer.byteLength(JSON.stringify(ALL_LITE))} cities={cities} />
+      <Explorer first={first} total={ALL_LITE.length} leads={ALL_LITE.length - LISTINGS.length} size={Buffer.byteLength(JSON.stringify(ALL_LITE))} cities={cities} />
       <Fields fields={fieldData()} />
       <Directory groups={groups()} />
 

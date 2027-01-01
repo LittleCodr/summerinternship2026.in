@@ -101,7 +101,7 @@ export type Filters = {
 };
 
 export const NO_FILTERS: Filters = {
-  q: "", kind: "", domain: "", city: "", mode: "", pay: "", duration: "", closes: "", level: "", leads: false, sort: "closing",
+  q: "", kind: "", domain: "", city: "", mode: "", pay: "", duration: "", closes: "", level: "", leads: true, sort: "closing",
 };
 
 export const KINDS = [

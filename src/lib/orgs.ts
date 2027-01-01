@@ -3,8 +3,7 @@ import { byDeadline, toLite } from "./catalog";
 import { domainHue } from "./listing";
 import type { Org } from "@/components/home/Directory";
 
-export const isLeadOrg = (o: OrganizationSummary) => o.internships.every((i) => i.isSearchLead);
-export const ORGS = getAllOrganizations().filter((o) => !isLeadOrg(o));
+export const ORGS = getAllOrganizations();
 
 export function toOrg(o: OrganizationSummary): Org {
   const x = o.internships.map(toLite).sort((a, b) => b.pay - a.pay || byDeadline(a, b))[0];
