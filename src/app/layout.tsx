@@ -31,8 +31,9 @@ export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#a3c3e8" }, { media: "(prefers-color-scheme: dark)", color: "#0b1a2b" }],
 };
 
-// Runs before first paint so night mode never flashes white
-const theme = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")`;
+// Light from 6 am to 6 pm on the visitor's clock, dark otherwise. The button's choice wins for the rest of the visit.
+// Runs before first paint so night mode never flashes white.
+const theme = `try{var t=sessionStorage.getItem("theme")}catch(e){}var h=new Date().getHours();document.documentElement.dataset.theme=t||(h<6||h>=18?"dark":"light")`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const hubs = HUBS.filter((h) => h.group === "type" || h.group === "field").map((h) => ({

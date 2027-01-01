@@ -94,13 +94,16 @@ const subs = new Set<() => void>();
 export const onTheme = (l: () => void) => (subs.add(l), () => void subs.delete(l));
 export const isDark = () => document.documentElement.dataset.theme === "dark";
 
+/** The phone browser's own bar follows the site's theme, not the phone's */
+export const paintBar = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", isDark() ? "#0b1a2b" : "#a3c3e8"));
+
 function swap(dark: boolean) {
   const root = document.documentElement;
   // Colours must land at once, or the ink would reveal a page that is still fading
   root.dataset.swap = "";
   root.dataset.theme = dark ? "dark" : "light";
-  try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* storage blocked */ }
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0b1a2b" : "#a3c3e8"));
+  try { sessionStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* storage blocked */ }
+  paintBar();
   flushSync(() => subs.forEach((l) => l()));
   requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.swap));
 }

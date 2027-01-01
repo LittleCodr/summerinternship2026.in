@@ -1,12 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { isDark, onTheme, spillTheme } from "@/lib/ink";
+import { useEffect, useSyncExternalStore } from "react";
+import { isDark, onTheme, paintBar, spillTheme } from "@/lib/ink";
 import s from "./SkyButton.module.css";
 
 /** Sun that is eclipsed into a moon. Pressing it spills the other theme over the page from that exact point. */
 export default function SkyButton({ className = "" }: { className?: string }) {
   const dark = useSyncExternalStore(onTheme, isDark, () => false);
+  useEffect(paintBar, []);
   return (
     <button
       type="button" role="switch" aria-checked={dark} aria-label="Night mode" title="Night mode" className={`${s.sky} ${className}`}
