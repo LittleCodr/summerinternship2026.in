@@ -1,7 +1,7 @@
-import { LISTINGS } from "@/lib/catalog";
+import { ALL_LITE, LISTINGS } from "@/lib/catalog";
 import { cityName } from "@/lib/cities";
 import { HUBS, tally } from "@/lib/hubs";
-import { formatDate } from "@/lib/listing";
+import { formatDate, type Lite } from "@/lib/listing";
 import { area, faces, H, ridge, trees, W } from "@/lib/ridges";
 import { mapData } from "@/lib/map";
 import type { FilmData } from "./film";
@@ -30,25 +30,23 @@ const road = (() => {
   return d;
 })();
 
-/** Monday of the week a date falls in, as days since the epoch */
-const weekOf = (d: string) => { const n = Date.parse(`${d}T00:00:00Z`) / 86400000; return n - ((n + 3) % 7); };
+const SHOWN_DAYS = 8;
 
 function filmData(places: string[]): FilmData {
   const spot = new Map(places.map((k, i) => [k, i]));
-  const dated = LISTINGS.filter((x) => /^\d{4}-/.test(x.deadline));
-  const starts = dated.map((x) => weekOf(x.deadline));
-  const first = Math.min(...starts);
-  const cols = Math.min(12, (Math.max(...starts) - first) / 7 + 1);
-  const open = dated.length < LISTINGS.length;
-  const week = LISTINGS.map((x) => (/^\d{4}-/.test(x.deadline) ? Math.min(cols - 1, (weekOf(x.deadline) - first) / 7) : cols));
-  const weeks = Array.from({ length: cols + (open ? 1 : 0) }, (_, i) => ({
-    label: i === cols ? "Open" : formatDate(new Date((first + i * 7) * 86400000).toISOString()),
-    n: week.filter((k) => k === i).length,
-  }));
+  const dated = (x: Lite) => /^\d{4}-/.test(x.deadline);
+  // A column a day, because most listings close within a few days of each other and a weekly column would hide that.
+  const days = [...new Set(LISTINGS.filter(dated).map((x) => x.deadline.slice(0, 10)))].sort().slice(0, SHOWN_DAYS);
+  const later = LISTINGS.some((x) => dated(x) && !days.includes(x.deadline.slice(0, 10)));
+  const open = LISTINGS.some((x) => !dated(x));
+  const week = LISTINGS.map((x) => (dated(x) ? (days.indexOf(x.deadline.slice(0, 10)) + 1 || days.length + 1) - 1 : days.length + Number(later)));
+  const weeks = [...days.map((d) => formatDate(d)), ...(later ? ["Later"] : []), ...(open ? ["Open"] : [])]
+    .map((label, i) => ({ label, n: week.filter((k) => k === i).length }));
   return {
     at: LISTINGS.map((x) => (x.at ? spot.get(x.at.split(" ")[0]) ?? -1 : -1)),
     week, weeks,
-    hot: weeks.reduce((m, k, i) => (k.n > weeks[m].n ? i : m), 0),
+    // Never the catch-all columns: the words beside the chart name a day, and the lit column has to be that day.
+    hot: weeks.slice(0, days.length).reduce((m, k, i) => (k.n > weeks[m].n ? i : m), 0),
   };
 }
 
@@ -84,7 +82,7 @@ export default function Stage() {
           <div className={s.head}>
             <div className="wrap">
               <h1 className="display"><Lines>{["Find your winter", "internship before", "it melts."]}</Lines></h1>
-              <p>{total} internships in India for 2026–27, from IIT labs to startups, sorted by what closes first.</p>
+              <p>{ALL_LITE.length} internships in India for 2026–27, from IIT labs to startups, sorted by what closes first.</p>
             </div>
           </div>
           <div className={s.layer} data-layer aria-hidden="true">
@@ -114,7 +112,7 @@ export default function Stage() {
             </div>
             <div className={s.cap} data-cap="2">
               <h2 className="title"><Lines>{["Then the", "deadlines come."]}</Lines></h2>
-              <p>One column for each week. {busiest[1]} close on {formatDate(busiest[0])} alone, so start there.</p>
+              <p>One column for each closing date. {busiest[1]} close on {formatDate(busiest[0])} alone, so start there.</p>
             </div>
           </div>
           <a href="#listings" className={`btn ${s.skip}`}>Skip to the listings</a>
